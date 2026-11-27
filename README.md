@@ -1,6 +1,6 @@
 # Trading Research Bot
 
-Built by Julio (Don) Romero · [github.com/juliof00li0](https://github.com/juliof00li0)
+Built by Julio Romero · [github.com/julioromero-dev](https://github.com/julioromero-dev)
 
 ## What it is
 
