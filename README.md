@@ -2,8 +2,6 @@
 
 Built by Julio (Don) Romero · [github.com/juliof00li0](https://github.com/juliof00li0)
 
-![The dashboard: the money scorecard tab](docs/dashboard.png)
-
 ## What it is
 
 A Python bot that studies six markets once a day: gold, silver, US oil, EUR/USD, GBP/USD
