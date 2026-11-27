@@ -1,0 +1,115 @@
+{
+ "instruments": [
+  {
+   "name": "WTICO_USD",
+   "financing": {
+    "longRate": "0.207",
+    "shortRate": "-0.257",
+    "financingDaysOfWeek": [
+     {
+      "dayOfWeek": "MONDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "TUESDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "WEDNESDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "THURSDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "FRIDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "SATURDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "SUNDAY",
+      "daysCharged": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "XAU_USD",
+   "financing": {
+    "longRate": "-0.0548",
+    "shortRate": "0.0268",
+    "financingDaysOfWeek": [
+     {
+      "dayOfWeek": "MONDAY",
+      "daysCharged": 0
+     },
+     {
+      "dayOfWeek": "TUESDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "WEDNESDAY",
+      "daysCharged": 3
+     },
+     {
+      "dayOfWeek": "THURSDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "FRIDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "SATURDAY",
+      "daysCharged": 0
+     },
+     {
+      "dayOfWeek": "SUNDAY",
+      "daysCharged": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "EUR_USD",
+   "financing": {
+    "longRate": "-0.0246",
+    "shortRate": "0.0044",
+    "financingDaysOfWeek": [
+     {
+      "dayOfWeek": "MONDAY",
+      "daysCharged": 0
+     },
+     {
+      "dayOfWeek": "TUESDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "WEDNESDAY",
+      "daysCharged": 3
+     },
+     {
+      "dayOfWeek": "THURSDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "FRIDAY",
+      "daysCharged": 1
+     },
+     {
+      "dayOfWeek": "SATURDAY",
+      "daysCharged": 0
+     },
+     {
+      "dayOfWeek": "SUNDAY",
+      "daysCharged": 0
+     }
+    ]
+   }
+  }
+ ]
+}

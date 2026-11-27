@@ -1,0 +1,27 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment / secrets
+.env
+*.env
+oanda_config.json
+
+# Reports (generated output - not source code)
+reports/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code local settings
+.claude/
+
+# Learned weights: rewritten by train.py, history kept in reports/weights_history/ (fix plan F3)
+bias_weights.json

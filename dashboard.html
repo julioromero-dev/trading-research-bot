@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<title>TradingResearchBot — Research Terminal</title>
+<style>
+  :root {
+    --bg:        #0a0e14;
+    --bg-raise:  #10151d;
+    --panel:     #121823;
+    --panel-2:   #0d1219;
+    --border:    #1d2530;
+    --border-2:  #28313f;
+    --text:      #e8edf4;
+    --text-dim:  #8b96a5;
+    --text-faint:#4d5663;
+    --green:     #3fb950;
+    --green-dim: #1a3a2a;
+    --red:       #f85149;
+    --red-dim:   #3a1a1a;
+    --yellow:    #d29922;
+    --blue:      #58a6ff;
+    --accent:    #4f8ef7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* ── Background texture: radial glow + grid, pure CSS ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 90% 50% at 50% -10%, rgba(79,142,247,0.08), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 110%, rgba(63,185,80,0.04), transparent 60%),
+      repeating-linear-gradient(0deg,  transparent, transparent 39px, rgba(139,150,165,0.025) 39px, rgba(139,150,165,0.025) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(139,150,165,0.025) 39px, rgba(139,150,165,0.025) 40px);
+  }
+  .topbar, .page, .server-banner { position: relative; z-index: 1; }
+
+  /* ════════════════════════════
+     TOP BAR / BRAND
+  ════════════════════════════ */
+  .topbar {
+    background: linear-gradient(180deg, rgba(18,24,35,0.97), rgba(10,14,20,0.97));
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 0 rgba(79,142,247,0.12), 0 8px 24px rgba(0,0,0,0.35);
+    padding: 0 28px;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand { display: flex; align-items: center; gap: 11px; margin-right: 36px; padding: 14px 0; white-space: nowrap; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, #4f8ef7, #2d5fc4);
+    box-shadow: 0 0 14px rgba(79,142,247,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; color: #fff;
+  }
+  .brand-text  { line-height: 1.15; }
+  .brand-title { font-size: 14.5px; font-weight: 800; letter-spacing: 0.2px; color: var(--text); }
+  .brand-sub   { font-size: 9px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase;
+                 background: linear-gradient(90deg, #58a6ff, #3fb950);
+                 -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .tab-btn {
+    background: none; border: none;
+    color: var(--text-dim);
+    font-size: 13.5px; font-weight: 600;
+    padding: 0 18px; cursor: pointer;
+    position: relative;
+    transition: color 0.18s ease;
+    white-space: nowrap;
+  }
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    left: 14px; right: 14px; bottom: 0;
+    height: 2px; border-radius: 2px 2px 0 0;
+    background: linear-gradient(90deg, var(--blue), var(--accent));
+    box-shadow: 0 -1px 10px rgba(88,166,255,0.55);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); }
+  .tab-btn.active::after { transform: scaleX(1); }
+
+  .tab-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .refresh-btn {
+    background: var(--panel); border: 1px solid var(--border-2);
+    color: var(--text-dim);
+    padding: 7px 15px; border-radius: 7px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .refresh-btn:hover {
+    color: var(--text); border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(79,142,247,0.25);
+  }
+
+  /* ════════════════════════════
+     SERVER BANNER (loading fix)
+  ════════════════════════════ */
+  .server-banner {
+    display: none;
+    margin: 20px 28px 0;
+    max-width: 1344px;
+    background: linear-gradient(135deg, rgba(79,142,247,0.10), rgba(79,142,247,0.04));
+    border: 1px solid rgba(88,166,255,0.45);
+    border-left: 4px solid var(--blue);
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: 0 0 24px rgba(79,142,247,0.12);
+  }
+  .server-banner .sb-title {
+    font-size: 14px; font-weight: 700; color: var(--blue); margin-bottom: 5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .server-banner .sb-body { font-size: 12.5px; color: var(--text-dim); line-height: 1.7; }
+  .server-banner code {
+    background: rgba(88,166,255,0.12); border: 1px solid rgba(88,166,255,0.25);
+    border-radius: 5px; padding: 2px 8px;
+    font-family: 'Consolas', monospace; font-size: 12px; color: var(--blue);
+  }
+
+  /* ── Page wrapper ── */
+  .page { display: none; padding: 28px; max-width: 1400px; }
+  .page.active { display: block; }
+  .page.full-height { display: none; padding: 0; max-width: 100%; height: calc(100vh - 63px); }
+  .page.full-height.active { display: flex; }
+
+  /* ── Shared ── */
+  .section-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 4px; letter-spacing: 0.2px; }
+  .section-sub   { font-size: 12px; color: var(--text-dim); margin-bottom: 22px; line-height: 1.7; }
+  .green { color: var(--green); } .red { color: var(--red); } .yellow { color: var(--yellow); }
+  .blue { color: var(--blue); } .gray { color: var(--text-dim); }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 5px; font-size: 11.5px; font-weight: 700; white-space: nowrap; letter-spacing: 0.2px; }
+  .badge-bullish     { background: var(--green-dim); color: var(--green); }
+  .badge-bearish     { background: var(--red-dim);   color: var(--red); }
+  .badge-neutral     { background: #1e1e2e; color: var(--text-dim); }
+  .badge-high        { background: #15293f; color: var(--blue); }
+  .badge-medium      { background: #2a2a1a; color: var(--yellow); }
+  .badge-low         { background: #1c2027; color: var(--text-dim); }
+  .badge-watch-long  { background: var(--green-dim); color: var(--green); box-shadow: 0 0 8px rgba(63,185,80,0.15); }
+  .badge-watch-short { background: var(--red-dim);   color: var(--red);   box-shadow: 0 0 8px rgba(248,81,73,0.15); }
+  .badge-wait        { background: #1e1e2e; color: var(--text-dim); }
+  .badge-correct     { background: var(--green-dim); color: var(--green); }
+  .badge-wrong       { background: var(--red-dim);   color: var(--red); }
+  .badge-flat        { background: #2a2a1a; color: var(--yellow); }
+  .badge-ungraded    { background: #181d25; color: var(--text-faint); }
+  .badge-pending     { background: #181d25; color: var(--text-faint); }
+
+  /* ── Inline load notices ── */
+  .load-error {
+    background: linear-gradient(135deg, rgba(248,81,73,0.08), rgba(248,81,73,0.03));
+    border: 1px solid rgba(248,81,73,0.5);
+    border-left: 4px solid var(--red);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: #ff9b94;
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .load-error code {
+    background: rgba(248,81,73,0.12); border-radius: 4px; padding: 1px 7px;
+    font-family: 'Consolas', monospace; font-size: 11.5px;
+  }
+
+  /* ════════════════════════════
+     TAB 1 — LIVE TRADING
+  ════════════════════════════ */
+  .legend-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+  .legend-pill {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 15px; font-size: 12px; flex: 1; min-width: 190px;
+    transition: border-color 0.2s ease;
+  }
+  .legend-pill:hover { border-color: var(--border-2); }
+  .legend-pill .lp-title { font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--blue); margin-bottom: 4px; }
+  .legend-pill .lp-body  { color: var(--text-dim); line-height: 1.55; }
+
+  .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+
+  .asset-card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border-2);
+    border-radius: 14px;
+    padding: 20px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    position: relative;
+  }
+  .asset-card:hover { transform: translateY(-3px); }
+  .asset-card.bullish-card { border-color: rgba(63,185,80,0.35); }
+  .asset-card.bullish-card:hover { box-shadow: 0 8px 32px rgba(63,185,80,0.16), 0 0 0 1px rgba(63,185,80,0.25); }
+  .asset-card.bearish-card { border-color: rgba(248,81,73,0.35); }
+  .asset-card.bearish-card:hover { box-shadow: 0 8px 32px rgba(248,81,73,0.16), 0 0 0 1px rgba(248,81,73,0.25); }
+  .asset-card.neutral-card:hover { box-shadow: 0 8px 32px rgba(139,150,165,0.10), 0 0 0 1px var(--border-2); }
+
+  /* Animated pulse on the highest-scored card */
+  @keyframes top-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(88,166,255,0.0), 0 0 18px rgba(88,166,255,0.10); }
+    50%      { box-shadow: 0 0 0 4px rgba(88,166,255,0.10), 0 0 26px rgba(88,166,255,0.22); }
+  }
+  .asset-card.top-card { border-color: rgba(88,166,255,0.55); animation: top-pulse 2.6s ease-in-out infinite; }
+
+  /* Historically-unprofitable assets (see HISTORICALLY_UNPROFITABLE_MODES in
+     pipeline/self_trainer.py) — must be impossible to miss, not just a color
+     tint, since this is the difference between a real call and one to skip. */
+  .asset-card.flagged-card { border: 2px dashed #f85149 !important; }
+  .flagged-banner {
+    background: repeating-linear-gradient(135deg, #c62828, #c62828 10px, #8e1c1c 10px, #8e1c1c 20px);
+    color: #fff; font-size: 11px; font-weight: 800; text-align: center;
+    letter-spacing: 0.4px; padding: 7px 8px; margin: -20px -20px 14px -20px;
+    border-radius: 12px 12px 0 0;
+  }
+  .top-tag {
+    position: absolute; top: -9px; right: 14px;
+    background: linear-gradient(135deg, #4f8ef7, #2d5fc4);
+    color: #fff; font-size: 9px; font-weight: 800;
+    letter-spacing: 1.4px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px;
+    box-shadow: 0 2px 10px rgba(79,142,247,0.45);
+  }
+
+  .ac-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .ac-name { font-size: 12.5px; color: var(--text-dim); font-weight: 700; letter-spacing: 0.4px; }
+  .ac-ts   { font-size: 10px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+  .ac-bias-row { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; flex-wrap: wrap; }
+  .ac-bias-big { font-size: 25px; font-weight: 850; letter-spacing: 0.4px; line-height: 1; }
+  .ac-trend-pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
+
+  .ac-decision { margin-bottom: 12px; }
+
+  .ac-score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .ac-score-num { font-size: 14.5px; font-weight: 800; width: 54px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .score-bar-bg { flex: 1; height: 10px; background: #1a212c; border-radius: 5px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.45); }
+  .score-bar { height: 10px; border-radius: 5px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+  .ac-levels { display: flex; gap: 8px; margin-bottom: 12px; }
+  .ac-level { flex: 1; background: var(--bg-raise); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+  .ac-level-label { font-size: 9.5px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 3px; font-weight: 700; }
+  .ac-level-value { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .ac-tech-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .ac-tech-item { flex: 1; background: var(--bg-raise); border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; }
+  .ac-tech-label { font-size: 9px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 2px; font-weight: 700; }
+  .ac-tech-value { font-size: 12px; font-weight: 700; }
+
+  .ac-signals { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .signal-chip { font-size: 10px; padding: 3px 8px; border-radius: 5px; font-weight: 600; white-space: nowrap; }
+
+  .ac-entry {
+    background: linear-gradient(135deg, rgba(88,166,255,0.06), rgba(88,166,255,0.02));
+    border: 1px solid rgba(88,166,255,0.22);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 2px;
+  }
+  .ac-entry-title { font-size: 9px; color: var(--blue); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .atr-chip { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: none; letter-spacing: 0; }
+  .atr-active  { background: rgba(63,185,80,0.15); color: #3fb950; border: 1px solid rgba(63,185,80,0.3); }
+  .atr-fallback { background: rgba(210,153,34,0.15); color: #d29922; border: 1px solid rgba(210,153,34,0.3); }
+  .ac-entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; }
+  .ac-entry-row { display: flex; justify-content: space-between; align-items: center; }
+  .ac-entry-label { font-size: 10px; color: var(--text-faint); font-weight: 600; }
+  .ac-entry-val { font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .no-data-card {
+    background: var(--panel); border: 1px dashed var(--border-2); border-radius: 14px;
+    padding: 44px; text-align: center; color: var(--text-faint); font-size: 13px; line-height: 1.8;
+    grid-column: 1 / -1;
+  }
+  .no-data-card code {
+    background: var(--bg-raise); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 7px; font-size: 12px; color: var(--blue);
+  }
+
+  /* ════════════════════════════
+     TAB 2 — BOT ACCURACY (stat blocks)
+  ════════════════════════════ */
+  .acc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 30px; }
+  .acc-card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border-2);
+    border-top: 3px solid var(--border-2);
+    border-radius: 12px;
+    padding: 22px 20px 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .acc-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .acc-card.accent-green  { border-top-color: var(--green); }
+  .acc-card.accent-red    { border-top-color: var(--red); }
+  .acc-card.accent-yellow { border-top-color: var(--yellow); }
+  .acc-card.accent-blue   { border-top-color: var(--blue); }
+  .acc-card.accent-gray   { border-top-color: var(--border-2); }
+
+  .acc-card .ac-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.6px; font-weight: 800; margin-bottom: 12px; }
+  .acc-big-num {
+    font-size: 52px; font-weight: 850; line-height: 1; margin-bottom: 8px;
+    font-variant-numeric: tabular-nums; letter-spacing: -1px;
+  }
+  .acc-big-num .unit { font-size: 20px; font-weight: 700; letter-spacing: 0; opacity: 0.55; }
+  .acc-card .ac-sub { font-size: 11px; color: var(--text-dim); margin-bottom: 14px; }
+
+  .big-bar-bg { height: 9px; background: #1a212c; border-radius: 5px; overflow: hidden; margin-bottom: 8px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.45); }
+  .big-bar-fill { height: 9px; border-radius: 5px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .big-bar-legend { display: flex; gap: 12px; font-size: 10px; color: var(--text-faint); flex-wrap: wrap; }
+  .big-bar-legend span { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+
+  .pending-notice {
+    background: var(--panel); border: 1px solid var(--border-2); border-left: 3px solid var(--blue);
+    border-radius: 8px; padding: 11px 16px; font-size: 12px; color: var(--text-dim); margin-bottom: 20px; display: none;
+  }
+  .pending-notice span { color: var(--blue); font-weight: 700; }
+  .pending-notice code {
+    background: var(--bg-raise); border-radius: 4px; padding: 1px 6px; font-size: 11px; color: var(--blue);
+  }
+
+  .table-outer { overflow-x: auto; background: var(--panel); border: 1px solid var(--border-2); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 600px; }
+  th {
+    text-align: left; padding: 12px 16px;
+    background: var(--bg-raise);
+    border-bottom: 1px solid var(--border-2);
+    color: var(--text-dim); font-weight: 700; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 1px; white-space: nowrap;
+  }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.12s ease; }
+  tbody tr:hover td { background: rgba(88,166,255,0.045); }
+
+  /* ════════════════════════════
+     TAB 1 — SCORECARD (fix plan G3): money first
+  ════════════════════════════ */
+  .sc-block { margin-bottom: 30px; }
+  .sc-block h3 { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 4px; letter-spacing: 0.3px; }
+  .sc-block .sc-note { font-size: 11.5px; color: var(--text-dim); margin-bottom: 10px; line-height: 1.6; }
+  .sc-table td, .sc-table th { padding: 9px 12px; }
+  .sc-table td.num, .sc-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .sc-table tr.total td { font-weight: 800; border-top: 1px solid var(--border-2); background: var(--bg-raise); }
+  .sc-pos { color: var(--green); } .sc-neg { color: var(--red); } .sc-dim { color: var(--text-faint); }
+  .sc-range { color: var(--text-dim); font-size: 11px; }
+  .sc-few { color: var(--yellow); font-size: 10.5px; font-weight: 700; }
+  .sc-headline { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 26px; }
+  .sc-kpi { background: var(--panel); border: 1px solid var(--border-2); border-radius: 12px; padding: 16px 18px; }
+  .sc-kpi .k-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.4px; font-weight: 800; margin-bottom: 8px; }
+  .sc-kpi .k-num { font-size: 30px; font-weight: 850; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .sc-kpi .k-sub { font-size: 11px; color: var(--text-dim); margin-top: 6px; line-height: 1.5; }
+  .diag-banner {
+    background: var(--panel); border: 1px solid var(--border-2); border-left: 3px solid var(--yellow);
+    border-radius: 8px; padding: 11px 16px; font-size: 12px; color: var(--text-dim); margin-bottom: 18px; line-height: 1.6;
+  }
+  .diag-banner b { color: var(--yellow); }
+  #tab-accuracy .acc-big-num { font-size: 30px; }
+  #tab-accuracy .acc-card { padding: 14px 16px 12px; }
+
+  .empty { text-align: center; padding: 44px; color: var(--text-faint); font-size: 13px; }
+  .empty code { background: var(--bg-raise); border-radius: 4px; padding: 1px 7px; font-size: 12px; color: var(--blue); }
+
+  .table-pager {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    padding: 12px 16px; border-top: 1px solid var(--border-2);
+  }
+  .page-btn {
+    background: none; border: 1px solid var(--border-2); color: var(--text-dim);
+    padding: 4px 11px; border-radius: 6px; font-size: 11px; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .page-btn:hover:not(:disabled) { color: var(--text); border-color: var(--accent); }
+  .page-btn:disabled { opacity: 0.35; cursor: default; }
+  .page-label { color: var(--text-faint); font-size: 11px; white-space: nowrap; }
+
+  /* ════════════════════════════
+     TAB 3 — TRAINING DATA
+  ════════════════════════════ */
+  .weights-outer { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--border-2); border-radius: 12px; padding: 22px 24px; }
+  .weight-group-title { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 11px; margin-top: 20px; color: var(--blue) !important; }
+  .weight-group-title:first-child { margin-top: 0; }
+  .weight-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0 6px; }
+  .weight-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 3px 6px; border-radius: 6px; transition: background 0.12s ease; }
+  .weight-row:hover { background: rgba(88,166,255,0.05); }
+  .weight-row:last-child { margin-bottom: 0; }
+  .weight-signal { flex: 1; font-family: 'Consolas', monospace; font-size: 12px; color: #c9d1d9; }
+  .weight-bar-bg { flex: 0 0 150px; background: #1a212c; border-radius: 4px; height: 8px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.4); overflow: hidden; }
+  .weight-bar { height: 8px; border-radius: 4px; transition: width 0.4s ease; }
+  .weight-val { flex: 0 0 42px; text-align: right; font-weight: 800; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .weight-tag { font-size: 10px; flex: 0 0 70px; text-align: left; }
+  .trained-note { font-size: 12px; color: var(--text-faint); margin-bottom: 16px; }
+
+  /* ════════════════════════════
+     TAB 4 — REPORTS
+  ════════════════════════════ */
+  #tab-reports { flex-direction: row; overflow: hidden; }
+
+  .reports-sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .reports-sidebar-header {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    background: var(--bg-raise);
+  }
+  .reports-list { overflow-y: auto; flex: 1; }
+  .reports-list::-webkit-scrollbar { width: 4px; }
+  .reports-list::-webkit-scrollbar-track { background: var(--panel); }
+  .reports-list::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 2px; }
+
+  .report-item {
+    padding: 11px 18px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    transition: background 0.14s ease, border-left-color 0.14s ease, padding-left 0.14s ease;
+    position: relative;
+  }
+  .report-item:hover {
+    background: rgba(88,166,255,0.05);
+    border-left-color: rgba(88,166,255,0.35);
+    padding-left: 21px;
+  }
+  .report-item.selected {
+    background: rgba(88,166,255,0.09);
+    border-left-color: var(--blue);
+    padding-left: 21px;
+  }
+  .report-item.selected::after {
+    content: '';
+    position: absolute; right: 0; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(88,166,255,0.4), transparent);
+  }
+  .report-item-date  { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+  .report-item-label { font-size: 10px; color: var(--text-faint); letter-spacing: 0.3px; }
+
+  .reports-viewer {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+    padding: 26px 32px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #c9d1d9;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .reports-viewer::-webkit-scrollbar { width: 6px; }
+  .reports-viewer::-webkit-scrollbar-track { background: var(--bg); }
+  .reports-viewer::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 3px; }
+
+  .reports-empty {
+    display: flex; align-items: center; justify-content: center; height: 100%;
+    color: var(--text-faint); font-family: -apple-system, sans-serif; font-size: 13px;
+  }
+  .reports-loading { color: var(--text-faint); padding: 24px 28px; font-family: -apple-system, sans-serif; font-size: 13px; }
+  .reports-msg { padding: 16px 18px; font-size: 12px; color: var(--text-dim); line-height: 1.7; }
+  .reports-msg code {
+    background: var(--bg-raise); border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 6px; font-size: 11px; color: var(--blue);
+  }
+
+  /* ════════════════════════════
+     LIVE TRADING — STATUS BAR
+  ════════════════════════════ */
+  .live-status-bar {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 18px; padding: 10px 16px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    font-size: 12px;
+  }
+  .live-status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-faint); flex-shrink: 0;
+    transition: background 0.3s ease;
+  }
+  .live-status-dot.live {
+    background: var(--green);
+    box-shadow: 0 0 6px rgba(63,185,80,0.6);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.45} }
+  .live-status-text { color: var(--text-dim); flex: 1; }
+  .live-status-countdown { color: var(--text-faint); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .live-refresh-btn {
+    background: none; border: 1px solid var(--border-2); color: var(--text-dim);
+    padding: 4px 11px; border-radius: 6px; font-size: 11px; cursor: pointer;
+    transition: all 0.15s ease; white-space: nowrap;
+  }
+  .live-refresh-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  /* ════════════════════════════
+     LIVE TRADING — SUB-TABS
+  ════════════════════════════ */
+  .live-subtab-row { display: flex; gap: 8px; margin-bottom: 22px; }
+  .live-subtab {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel); border: 1px solid var(--border-2);
+    color: var(--text-dim); padding: 9px 18px; border-radius: 9px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .live-subtab:hover { color: var(--text); }
+  .live-subtab.active {
+    color: var(--text); border-color: var(--accent);
+    box-shadow: 0 0 14px rgba(79,142,247,0.18);
+  }
+  .live-subtab.ready-tab.active {
+    border-color: rgba(63,185,80,0.6);
+    box-shadow: 0 0 14px rgba(63,185,80,0.18);
+  }
+  .subtab-count {
+    background: var(--bg-raise); border: 1px solid var(--border);
+    border-radius: 20px; padding: 1px 8px;
+    font-size: 11px; font-weight: 800; min-width: 22px; text-align: center;
+  }
+  .live-subtab.active .subtab-count { background: rgba(79,142,247,0.15); border-color: rgba(79,142,247,0.3); color: var(--blue); }
+  .live-subtab.ready-tab.active .subtab-count { background: rgba(63,185,80,0.15); border-color: rgba(63,185,80,0.3); color: var(--green); }
+
+  .empty-ready-msg {
+    background: var(--panel); border: 1px dashed var(--border-2); border-radius: 14px;
+    padding: 44px; text-align: center; color: var(--text-faint);
+    font-size: 13px; line-height: 1.9; grid-column: 1 / -1;
+  }
+
+  /* ════════════════════════════
+     PROXIMITY SECTION (per card)
+  ════════════════════════════ */
+  .proximity-section {
+    margin-top: 10px; padding: 10px 12px;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--bg-raise);
+  }
+  .proximity-section.prox-ready {
+    border-color: rgba(63,185,80,0.4);
+    background: linear-gradient(135deg, rgba(63,185,80,0.07), rgba(63,185,80,0.02));
+  }
+  .prox-header { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .prox-live-label { font-size: 9px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+  .prox-live-price { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; flex: 1; }
+  .prox-status-badge {
+    font-size: 10px; font-weight: 800; padding: 3px 9px;
+    border-radius: 20px; white-space: nowrap; letter-spacing: 0.3px;
+  }
+  .prox-status-badge.ready {
+    background: rgba(63,185,80,0.18); color: var(--green);
+    border: 1px solid rgba(63,185,80,0.4);
+    box-shadow: 0 0 8px rgba(63,185,80,0.2);
+  }
+  .prox-status-badge.watching {
+    background: rgba(139,150,165,0.10); color: var(--text-faint);
+    border: 1px solid var(--border);
+  }
+  .prox-bar-row { display: flex; align-items: center; gap: 9px; }
+  .prox-bar-bg { flex: 1; height: 5px; background: #1a212c; border-radius: 3px; overflow: hidden; }
+  .prox-bar-fill { height: 5px; border-radius: 3px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .prox-distance-text { font-size: 10px; color: var(--text-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .prox-loading { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-raise); }
+
+  /* Historical fill-time stats — "when will this actually trigger" answered
+     with real numbers from the 5-year backtest instead of a guess. Leads
+     with the chance it DOES trigger, not "% never" — same honest numbers,
+     framed around the useful question instead of reading like a failure. */
+  .fillstat-section { margin-top: 8px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-raise); }
+  .fillstat-title { font-size: 9px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; margin-bottom: 6px; }
+  .fillstat-headline { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 6px; line-height: 1.1; }
+  .fillstat-pct { font-size: 12px; font-weight: 700; }
+  .fillstat-headline-sub { font-size: 10px; font-weight: 600; color: var(--text-faint); text-transform: none; letter-spacing: 0; margin-left: 3px; }
+  .fillstat-bar-bg { height: 6px; border-radius: 3px; overflow: hidden; background: #1a212c; margin-bottom: 7px; }
+  .fillstat-bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .fillstat-note { font-size: 10px; color: var(--text-faint); line-height: 1.4; }
+  .prox-loading-text { font-size: 10px; color: var(--text-faint); animation: blink 1.5s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* Ready card styling */
+  .asset-card.ready-card { border-color: rgba(63,185,80,0.5) !important; }
+  .asset-card.ready-card:hover { box-shadow: 0 8px 32px rgba(63,185,80,0.2), 0 0 0 1px rgba(63,185,80,0.35) !important; }
+  .ready-now-tag {
+    position: absolute; top: -9px; left: 14px;
+    background: linear-gradient(135deg, #2a7d3a, #3fb950);
+    color: #fff; font-size: 9px; font-weight: 800;
+    letter-spacing: 1.4px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px;
+    box-shadow: 0 2px 10px rgba(63,185,80,0.45);
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     RESKIN LAYER (look only, added 2026-11-25)
+     Look only: overrides the rules above. Every class, id and
+     onclick is unchanged. --green / --red stay the same colours
+     because the JavaScript writes those exact colours too.
+  ══════════════════════════════════════════════════════════════ */
+  :root {
+    --bg:        #07090a;
+    --bg-raise:  #0c1012;
+    --panel:     #0d1113;
+    --panel-2:   #0b0e10;
+    --border:    rgba(255,255,255,0.06);
+    --border-2:  rgba(255,255,255,0.09);
+    --text:      #f3f5f6;
+    --text-dim:  #8a9298;
+    --text-faint:#5a6268;
+    --accent:    #2dd4bf;            /* teal: navigation, glows, buttons */
+    --teal:      #2dd4bf;
+    --teal-glow: rgba(45,212,191,0.35);
+    --card-glow:   rgba(45,212,191,0.28);   /* main corner glow */
+    --card-glow-2: rgba(99,102,241,0.20);   /* second colour, blended in */
+    --radius:    16px;
+    --side-w:    236px;
+    --sans:      'Inter', -apple-system, 'Segoe UI', sans-serif;
+    --mono:      'JetBrains Mono', 'Consolas', monospace;
+  }
+
+  body { font-family: var(--sans); background: var(--bg); padding-left: var(--side-w); -webkit-font-smoothing: antialiased; }
+  body::before {
+    background:
+      radial-gradient(ellipse 60% 45% at 20% -5%, rgba(45,212,191,0.09), transparent 65%),
+      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(45,212,191,0.05), transparent 60%);
+  }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  /* ── Sidebar (the old top bar) ── */
+  .topbar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--side-w);
+    flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 18px 14px; background: rgba(9,12,13,0.92);
+    border-bottom: 0; border-right: 1px solid var(--border);
+    box-shadow: none; backdrop-filter: blur(10px);
+  }
+  .brand {
+    margin: 0 0 22px; padding: 12px; gap: 11px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px; font-size: 14px;
+    background: radial-gradient(circle at 30% 25%, #5eead4, #0f766e);
+    box-shadow: 0 0 16px rgba(45,212,191,0.35);
+  }
+  .brand-title { font-size: 13.5px; font-weight: 700; letter-spacing: 0; }
+  .brand-sub   { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none;
+                 background: none; color: var(--text-dim); -webkit-background-clip: border-box; background-clip: border-box; }
+
+  .tab-btn {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 12px; border-radius: 10px;
+    font: 500 13.5px var(--sans); color: var(--text-dim); text-align: left;
+    transition: color .15s ease, background .15s ease, box-shadow .2s ease;
+  }
+  .tab-btn::after { display: none; }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.035); }
+  .tab-btn.active {
+    color: #e9fffb;
+    background: linear-gradient(90deg, rgba(45,212,191,0.22), rgba(45,212,191,0.55));
+    box-shadow: 0 0 22px rgba(45,212,191,0.28), inset 0 0 0 1px rgba(94,234,212,0.35);
+  }
+  .nav-ico { width: 17px; height: 17px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .tab-actions { margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--border); }
+  .refresh-btn {
+    width: 100%; padding: 9px 12px; border-radius: 10px; text-align: left;
+    font: 500 13px var(--sans); background: transparent; border: 1px solid var(--border-2); color: var(--text-dim);
+  }
+  .refresh-btn:hover { color: var(--text); border-color: rgba(45,212,191,0.5); box-shadow: 0 0 14px rgba(45,212,191,0.15); }
+
+  /* ── Page frame ── */
+  .page { padding: 32px 36px; max-width: 1440px; }
+  .page.full-height { height: 100vh; }
+  .server-banner { margin: 24px 36px 0; border-radius: var(--radius); background: var(--panel); border: 1px solid rgba(88,166,255,0.35); border-left-width: 3px; box-shadow: none; }
+
+  .section-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .section-sub   { font-size: 13px; color: var(--text-dim); line-height: 1.65; max-width: 980px; }
+
+  /* ── Cards: a shade lighter, thin border, rounded, soft glow in one corner ── */
+  .sc-kpi, .acc-card, .asset-card, .legend-pill, .weights-outer, .no-data-card, .empty-ready-msg {
+    background:
+      radial-gradient(38% 60% at 96% 0%, var(--card-glow), transparent 75%),
+      radial-gradient(34% 55% at 78% -12%, var(--card-glow-2), transparent 75%),
+      linear-gradient(180deg, #0f1416, #0c1012);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius);
+  }
+  .sc-kpi { padding: 18px 20px; }
+  /* a different colour mix per card, like the screenshot */
+  .sc-kpi:nth-child(1), .acc-card:nth-child(1), .legend-pill:nth-child(1) { --card-glow: rgba(56,189,248,0.30); --card-glow-2: rgba(45,212,191,0.18); }
+  .sc-kpi:nth-child(2), .acc-card:nth-child(2), .legend-pill:nth-child(2) { --card-glow: rgba(168,85,247,0.30); --card-glow-2: rgba(99,102,241,0.20); }
+  .sc-kpi:nth-child(3), .acc-card:nth-child(3), .legend-pill:nth-child(3) { --card-glow: rgba(45,212,191,0.30); --card-glow-2: rgba(16,185,129,0.16); }
+  .sc-kpi:nth-child(4), .acc-card:nth-child(4), .legend-pill:nth-child(4) { --card-glow: rgba(99,102,241,0.32); --card-glow-2: rgba(56,189,248,0.16); }
+  .sc-headline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sc-kpi .k-label, .acc-card .ac-label, .ac-level-label, .ac-tech-label, .prox-live-label, .fillstat-title, .ac-entry-title,
+  .legend-pill .lp-title, .weight-group-title, .reports-sidebar-header {
+    text-transform: none; letter-spacing: 0; font-weight: 500;
+  }
+  .sc-kpi .k-label, .acc-card .ac-label { font-size: 12.5px; color: var(--text-dim); }
+  .sc-kpi .k-num { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+  .sc-kpi .k-sub { font-size: 12px; }
+  .acc-card { border-top-width: 1px; }
+  .acc-card.accent-green, .acc-card.accent-red, .acc-card.accent-yellow, .acc-card.accent-blue, .acc-card.accent-gray { border-top-color: var(--border-2); }
+  .acc-big-num { font-weight: 700; letter-spacing: -0.03em; }
+  .acc-card:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+
+  .asset-card { padding: 20px 20px 18px; }
+  /* Live Trading cards: glow colour keeps its meaning (green bullish, red bearish) */
+  .asset-card { --card-glow: rgba(139,150,165,0.16); --card-glow-2: rgba(45,212,191,0.10); }
+  .asset-card.bullish-card { --card-glow: rgba(63,185,80,0.24); --card-glow-2: rgba(45,212,191,0.12); }
+  .asset-card.bearish-card { --card-glow: rgba(248,81,73,0.24); --card-glow-2: rgba(168,85,247,0.12); }
+  .ac-bias-big { font-weight: 700; letter-spacing: -0.01em; }
+  .ac-level, .ac-tech-item, .proximity-section, .fillstat-section, .prox-loading { background: rgba(255,255,255,0.025); border-color: var(--border); border-radius: 10px; }
+  .ac-entry { background: rgba(88,166,255,0.04); border-radius: 10px; }
+  .legend-pill .lp-title { font-size: 12.5px; font-weight: 600; }
+
+  /* ── Prices in monospace ── */
+  .ac-level-value, .ac-entry-val, .prox-live-price, .ac-score-num, .weight-signal, .reports-viewer,
+  .server-banner code, .load-error code, .no-data-card code, .empty code, .pending-notice code, .reports-msg code {
+    font-family: var(--mono);
+  }
+  .ac-level-value, .prox-live-price { letter-spacing: -0.01em; }
+
+  /* ── Tables like "Recent Trades": roomy rows, faint lines, soft hover ── */
+  .table-outer { background: linear-gradient(180deg, #0f1416, #0c1012); border: 1px solid var(--border-2); border-radius: var(--radius); }
+  table { font-size: 13px; }
+  th {
+    background: transparent; color: var(--text-dim);
+    font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0;
+    padding: 15px 18px 12px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.045); }
+  tbody tr:hover td { background: rgba(45,212,191,0.035); }
+  .sc-table td, .sc-table th { padding: 13px 16px; }
+  .sc-table tr.total td { background: rgba(255,255,255,0.025); border-top: 1px solid var(--border-2); font-weight: 700; }
+  .sc-block { margin-bottom: 36px; }
+  .sc-block h3 { font-size: 15px; font-weight: 600; letter-spacing: 0; margin-bottom: 6px; }
+  .sc-block .sc-note { font-size: 12.5px; }
+
+  /* Declutter: the main number stands out, 95% ranges and "too few" notes step back */
+  .sc-table td.num > .sc-pos:first-child, .sc-table td.num > .sc-neg:first-child { font-size: 13.5px; font-weight: 600; }
+  .sc-range { font-size: 10.5px; color: var(--text-faint); margin-top: 2px; }
+  .sc-few   { font-size: 10px; font-weight: 500; color: rgba(210,153,34,0.62); margin-top: 1px; }
+
+  /* "How to read this" toggles */
+  details.howto { margin: 2px 0 22px; }
+  details.howto > summary {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer; list-style: none;
+    font-size: 12.5px; font-weight: 500; color: var(--teal);
+    padding: 5px 12px 5px 10px; border: 1px solid rgba(45,212,191,0.25); border-radius: 999px;
+    background: rgba(45,212,191,0.05); transition: background .15s ease, border-color .15s ease;
+  }
+  details.howto > summary::-webkit-details-marker { display: none; }
+  details.howto > summary::before {
+    content: ''; width: 6px; height: 6px; margin-top: -2px;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg); transition: transform .15s ease;
+  }
+  details.howto[open] > summary::before { transform: rotate(-135deg); margin-top: 3px; }
+  details.howto > summary:hover { background: rgba(45,212,191,0.10); border-color: rgba(45,212,191,0.45); }
+  details.howto > .section-sub, details.howto > .legend-row { margin: 14px 0 0; }
+
+  /* ── Badges, chips, small controls ── */
+  .badge { border-radius: 999px; padding: 4px 11px; font-weight: 600; letter-spacing: 0; }
+  .signal-chip { border-radius: 999px; }
+  .live-status-bar, .pending-notice, .diag-banner { background: var(--panel); border-color: var(--border-2); border-radius: 12px; }
+  .live-subtab, .page-btn, .live-refresh-btn { border-radius: 10px; border-color: var(--border-2); font-family: var(--sans); }
+  .live-subtab.active { border-color: rgba(45,212,191,0.55); box-shadow: 0 0 16px rgba(45,212,191,0.16); }
+  .live-subtab.active .subtab-count { background: rgba(45,212,191,0.14); border-color: rgba(45,212,191,0.35); color: var(--teal); }
+  .page-btn:hover:not(:disabled), .live-refresh-btn:hover { border-color: rgba(45,212,191,0.5); }
+  .score-bar-bg, .big-bar-bg, .weight-bar-bg, .prox-bar-bg, .fillstat-bar-bg { background: rgba(255,255,255,0.06); box-shadow: none; }
+
+  /* ── Reports ── */
+  .reports-sidebar { background: var(--panel-2); border-right-color: var(--border); }
+  .reports-sidebar-header { background: transparent; font-size: 12.5px; color: var(--text-dim); }
+  .report-item { border-bottom-color: rgba(255,255,255,0.04); }
+  .report-item:hover { background: rgba(45,212,191,0.04); border-left-color: rgba(45,212,191,0.35); }
+  .report-item.selected { background: rgba(45,212,191,0.08); border-left-color: var(--teal); }
+  .report-item.selected::after { background: linear-gradient(180deg, transparent, rgba(45,212,191,0.4), transparent); }
+  .reports-viewer { background: var(--bg); color: #c9d1d6; }
+
+  /* KPI cards: 4 in a row on desktop, 2x2 on tablets, stacked on phones */
+  @media (max-width: 1100px) { .sc-headline { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px)  { .sc-headline { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ── The left sidebar stays at every size: narrower on small screens, icons only under 600px ── */
+  @media (max-width: 860px) {
+    :root { --side-w: 196px; }
+    .topbar { padding: 16px 10px; }
+    .brand { padding: 10px; gap: 9px; }
+    .brand-title { font-size: 12.5px; }
+    .page { padding: 20px 16px; }
+    .server-banner { margin: 16px 16px 0; }
+    .section-title { font-size: 19px; }
+    .asset-grid { grid-template-columns: minmax(0, 1fr); }
+    .reports-sidebar { width: 170px; }
+    .reports-viewer { padding: 20px 18px; }
+  }
+  @media (max-width: 600px) {
+    :root { --side-w: 60px; }
+    .topbar { padding: 12px 8px; align-items: center; }
+    .brand { margin: 0 0 18px; padding: 0; background: none; border: 0; }
+    .brand-text { display: none; }
+    .brand-mark { width: 36px; height: 36px; }
+    /* tab names are plain text inside the buttons: font-size 0 hides them, the icon keeps its own size */
+    .tab-btn { width: 44px; height: 44px; padding: 0; gap: 0; justify-content: center; font-size: 0; border-radius: 12px; }
+    .nav-ico { width: 19px; height: 19px; }
+    .tab-actions { align-self: stretch; display: flex; justify-content: center; }
+    .refresh-btn { width: 44px; height: 44px; padding: 0; font-size: 0; text-align: center; border-radius: 12px; }
+    .refresh-btn::before { content: '↻'; font-size: 17px; }
+    .page { padding: 18px 12px; }
+    .server-banner { margin: 14px 12px 0; }
+    #tab-reports { flex-direction: column; }
+    .reports-sidebar { width: auto; max-height: 34vh; border-right: 0; border-bottom: 1px solid var(--border); }
+    .reports-viewer { padding: 18px 16px; }
+    .weights-outer { padding: 16px 14px; }
+    .weight-row { gap: 8px; padding: 3px 0; }
+    .weight-signal { min-width: 0; overflow-wrap: anywhere; font-size: 11px; }
+    .weight-bar-bg { flex-basis: 64px; }
+    .weight-val { flex-basis: 36px; }
+    .weight-tag { flex: 0 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">▲</div>
+    <div class="brand-text">
+      <div class="brand-title">TradingResearchBot</div>
+      <div class="brand-sub">Research Terminal</div>
+    </div>
+  </div>
+  <!-- Sidebar: switchTab() matches these 5 buttons by position, so keep their order, class and onclick; icons are decoration only -->
+  <button class="tab-btn active" onclick="switchTab('scorecard')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Scorecard</button>
+  <button class="tab-btn"        onclick="switchTab('live')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="15,7 21,7 21,13"/></svg>Live Trading</button>
+  <button class="tab-btn"        onclick="switchTab('accuracy')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Diagnostics</button>
+  <button class="tab-btn"        onclick="switchTab('training')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="4" x2="5" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="19" y1="4" x2="19" y2="20"/><circle cx="5" cy="14" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="15" r="2.2"/></svg>Training Data</button>
+  <button class="tab-btn"        onclick="switchTab('reports')"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><polyline points="14,3 14,8 19,8"/><line x1="9" y1="13" x2="16" y2="13"/><line x1="9" y1="17" x2="14" y2="17"/></svg>Reports</button>
+  <div class="tab-actions">
+    <button class="refresh-btn" onclick="location.reload()">↻ Refresh</button>
+  </div>
+</div>
+
+<!-- ── Server-not-running banner (shown for file:// or failed server fetch) ── -->
+<div class="server-banner" id="server-banner">
+  <div class="sb-title">⚡ Start the server first</div>
+  <div class="sb-body">
+    This dashboard is being viewed as a plain file, so it can't load your trading data.<br>
+    Open a terminal in the project folder and run <code>python view_dashboard.py</code> —
+    it starts a local server and opens the dashboard with everything working.
+  </div>
+</div>
+
+<!-- ════════════════════
+     TAB 0 — SCORECARD (fix plan G3): does it make money?
+════════════════════ -->
+<div class="page active" id="tab-scorecard">
+  <div class="section-title">Scorecard — does it make money?</div>
+  <details class="howto"><summary>How to read this</summary>
+  <div class="section-sub">The 6 markets the bot trades on OANDA. Every number is in <b>R</b> (1R = what one trade risks, 0.5% of the balance)
+    and <b>after costs</b>: the bid/ask spread and estimated overnight financing.
+    A trade is a setup whose limit order filled within its 5-trading-day window (ends 21:00 UTC on day 5).
+    The 95% range is how sure the average is; if it includes 0, the data can't yet tell profit from loss.</div>
+  </details>
+  <div id="sc-error" class="load-error"></div>
+  <div class="sc-headline" id="sc-headline"></div>
+  <div class="sc-block">
+    <h3>Live — the bot's own setups, graded on OANDA prices</h3>
+    <div class="sc-note" id="sc-live-note"></div>
+    <div class="table-outer"><table class="sc-table" id="sc-live"></table></div>
+  </div>
+  <div class="sc-block">
+    <h3>Lab — the same strategy on OANDA history</h3>
+    <div class="sc-note" id="sc-lab-note"></div>
+    <div class="table-outer"><table class="sc-table" id="sc-lab"></table></div>
+  </div>
+  <div class="sc-block">
+    <h3>Lab, same dates as live — and the live vs lab gap</h3>
+    <div class="sc-note">If live does much worse than the lab over the same days, something in live trading (timing, data, fills) differs from the test.</div>
+    <div class="table-outer"><table class="sc-table" id="sc-gap"></table></div>
+  </div>
+  <div class="sc-block">
+    <h3>Real OANDA orders (demo account)</h3>
+    <div class="sc-note" id="sc-real-note"></div>
+    <div class="table-outer"><table class="sc-table" id="sc-real"></table></div>
+    <div class="table-outer" style="margin-top:14px"><table class="sc-table" id="sc-orders"></table></div>
+  </div>
+</div>
+
+<!-- ════════════════════
+     TAB 1 — LIVE TRADING
+════════════════════ -->
+<div class="page" id="tab-live">
+  <div id="live-error" class="load-error"></div>
+
+  <details class="howto"><summary>How to read this</summary>
+  <div class="legend-row">
+    <div class="legend-pill">
+      <div class="lp-title">Bias</div>
+      <div class="lp-body">The bot's read on whether the asset wants to go up or down, based on news + technical signals.</div>
+    </div>
+    <div class="legend-pill">
+      <div class="lp-title">Decision</div>
+      <div class="lp-body">Watch Long = look for a buy entry near support. Watch Short = look for a sell near resistance. Wait = no clear setup.</div>
+    </div>
+    <div class="legend-pill">
+      <div class="lp-title">Confidence</div>
+      <div class="lp-body">How strongly the signals agree. High = multiple news phrases pointing the same way. Low = mixed or conflicting signals.</div>
+    </div>
+    <div class="legend-pill">
+      <div class="lp-title">Score</div>
+      <div class="lp-body">Setup quality 0–100. Blue (75+) = worth watching closely. Yellow (60–74) = decent. Gray = weak, probably skip.</div>
+    </div>
+  </div>
+  </details>
+
+  <!-- Live price status bar — shows when prices were last fetched and countdown to next refresh -->
+  <div class="live-status-bar">
+    <div class="live-status-dot" id="price-dot"></div>
+    <span class="live-status-text" id="price-status">Fetching live prices...</span>
+    <span class="live-status-countdown" id="refresh-countdown-text"></span>
+    <button class="live-refresh-btn" onclick="fetchLivePricesAndUpdate()">↻ Refresh Now</button>
+  </div>
+
+  <!-- Sub-tabs: Ready Now vs Watching -->
+  <div class="live-subtab-row">
+    <button class="live-subtab ready-tab active" onclick="switchLiveTab('ready')" id="subtab-ready">
+      ● Ready Now <span class="subtab-count" id="ready-count">—</span>
+    </button>
+    <button class="live-subtab" onclick="switchLiveTab('watching')" id="subtab-watching">
+      Watching <span class="subtab-count" id="watching-count">—</span>
+    </button>
+  </div>
+
+  <!-- Ready Now: assets within 1.5× ATR of their entry price -->
+  <div class="asset-grid" id="grid-ready">
+    <div class="no-data-card">Loading...</div>
+  </div>
+
+  <!-- Watching: all other assets waiting for price to reach their entry zone -->
+  <div class="asset-grid" id="grid-watching" style="display:none">
+    <div class="no-data-card">Loading...</div>
+  </div>
+</div>
+
+<!-- ════════════════════
+     TAB 2 — BOT ACCURACY
+════════════════════ -->
+<div class="page" id="tab-accuracy">
+  <div class="section-title">Diagnostics — direction accuracy</div>
+  <div class="diag-banner"><b>This is NOT profit.</b> It only says whether price moved the way the bot's bias said, ignoring whether an order filled,
+    where the stop was and how big wins and losses were. A bot can be "right" more than half the time and still lose money.
+    For money, see the <a href="#" onclick="switchTab('scorecard');return false" style="color:var(--blue)">Scorecard</a>.</div>
+  <details class="howto"><summary>How to read this</summary>
+  <div class="section-sub">1D = after 24 hours (all 17 assets; the 6 OANDA markets on OANDA mid prices). 1H and 4H are no longer
+    graded for the 6 traded markets, so those two cards now cover the 11 research assets plus older rows.<br>Stats use the clean log: rows logged while the market was open, each asset once per day (its first run). The small "raw" line includes every row logged.</div>
+  </details>
+
+  <div id="acc-error" class="load-error"></div>
+  <div class="pending-notice" id="pending-notice"><span id="pending-text"></span> — run <code>python check_results.py</code> to fill them in.</div>
+
+  <div class="acc-grid" id="acc-grid"></div>
+
+  <div class="section-title" style="margin-bottom:12px">Trade History</div>
+  <div class="table-outer">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Asset</th><th>Bias</th><th>Decision</th><th>Score</th><th>1D Result</th>
+        </tr>
+      </thead>
+      <tbody id="trade-table"></tbody>
+    </table>
+    <div class="empty" id="empty-msg" style="display:none">No trades logged yet. Run <code>python main.py</code> to get started.</div>
+    <div class="table-pager" id="trade-pager" style="display:none">
+      <button class="page-btn" id="trade-prev" onclick="changeTradePage(-1)">‹ Newer</button>
+      <span class="page-label" id="trade-page-label"></span>
+      <button class="page-btn" id="trade-next" onclick="changeTradePage(1)">Older ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════
+     TAB 3 — TRAINING DATA
+════════════════════ -->
+<div class="page" id="tab-training">
+  <div class="section-title">Training Data</div>
+  <details class="howto"><summary>How to read this</summary>
+  <div class="section-sub">What the bot has learned. Each phrase is a news signal the bot looks for in headlines.<br>
+    <span style="color:#3fb950;font-weight:600">Green ▲</span> = reliable signal, weight boosted. &nbsp;
+    <span style="color:#f85149;font-weight:600">Red ▼</span> = often wrong, weight reduced. &nbsp;
+    <span style="color:#4d5663;font-weight:600">Grey</span> = not enough data yet.
+  </div>
+  </details>
+
+  <div id="train-error" class="load-error"></div>
+  <div class="trained-note" id="trained-note"></div>
+
+  <div class="weights-outer" id="weights-section">
+    <div class="empty">No weight data yet — run <code>python train.py</code> after grading results.</div>
+  </div>
+</div>
+
+<!-- ════════════════════
+     TAB 4 — REPORTS
+════════════════════ -->
+<div class="page full-height" id="tab-reports">
+  <div class="reports-sidebar">
+    <div class="reports-sidebar-header">Daily Reports</div>
+    <div class="reports-list" id="reports-list">
+      <div class="reports-msg">Loading...</div>
+    </div>
+  </div>
+  <div class="reports-viewer" id="reports-viewer">
+    <div class="reports-empty">Select a report on the left to view it.</div>
+  </div>
+</div>
+
+<script>
+// ── Environment detection ──
+const IS_FILE = location.protocol === 'file:';
+
+// ── Global state for live prices & refresh ──
+// livePrices: map of display_name → current price (fetched from /api/live-prices)
+// allRows: the full CSV dataset, stored so we can re-render when prices update
+// pricesLoaded: false until the first successful price fetch
+let livePrices = {};
+let allRows = [];
+let pricesLoaded = false;
+let fillStats = {}; // display_name -> {same_day_pct, within_5d_pct, never_pct, n} from /api/fill-stats
+let currentLiveTab = 'ready';
+let refreshCountdown = 300;
+let countdownInterval = null;
+
+function showServerBanner() {
+  document.getElementById('server-banner').style.display = 'block';
+}
+
+// ── Tab switching ──
+const TAB_NAMES = ['scorecard','live','accuracy','training','reports'];
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', TAB_NAMES[i] === name);
+  });
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'reports' && !window._reportsLoaded) {
+    window._reportsLoaded = true;
+    loadReports();
+  }
+}
+
+// ── CSV parser ──
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.trim());
+  return lines.slice(1).map(line => {
+    const vals = []; let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') { inQ = !inQ; }
+      else if (line[i] === ',' && !inQ) { vals.push(cur.trim()); cur = ''; }
+      else { cur += line[i]; }
+    }
+    vals.push(cur.trim());
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (vals[i] || '').replace(/^"|"$/g, ''));
+    return obj;
+  });
+}
+
+function fmtTimestamp(ts) {
+  if (!ts) return '—';
+  const m = ts.match(/(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})/);
+  if (!m) return ts;
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[parseInt(m[2])-1]} ${parseInt(m[3])}, ${m[4]}:${m[5]}`;
+}
+
+function fmtPrice(n) {
+  if (isNaN(n) || n === null) return '—';
+  if (n < 0.01)  return n.toFixed(6);
+  if (n < 1)     return n.toFixed(4);
+  if (n < 100)   return n.toFixed(2);
+  return n.toFixed(0);
+}
+
+function scoreColor(n) {
+  if (n >= 75) return '#58a6ff'; if (n >= 60) return '#d29922'; return '#8b96a5';
+}
+function scoreBarStyle(n) {
+  if (n >= 75) return 'background:linear-gradient(90deg,#2d5fc4,#58a6ff);box-shadow:0 0 8px rgba(88,166,255,0.5)';
+  if (n >= 60) return 'background:linear-gradient(90deg,#9c7117,#d29922);box-shadow:0 0 8px rgba(210,153,34,0.4)';
+  return 'background:#3a4350';
+}
+function badgeBias(v) {
+  if (v === 'Bullish') return '<span class="badge badge-bullish">Bullish</span>';
+  if (v === 'Bearish') return '<span class="badge badge-bearish">Bearish</span>';
+  return '<span class="badge badge-neutral">Neutral</span>';
+}
+function badgeDecision(v) {
+  // startsWith — low-confidence rows are logged as "Watch Long Setup (Low Conf)"
+  v = v || '';
+  const lc = v.includes('(Low Conf)') ? ' <span style="opacity:.65;font-size:9px">LC</span>' : '';
+  if (v.startsWith('Watch Long Setup'))  return '<span class="badge badge-watch-long">Watch Long' + lc + '</span>';
+  if (v.startsWith('Watch Short Setup')) return '<span class="badge badge-watch-short">Watch Short' + lc + '</span>';
+  return '<span class="badge badge-wait">Wait</span>';
+}
+function badgeConf(v) {
+  if (v === 'High')   return '<span class="badge badge-high">High</span>';
+  if (v === 'Medium') return '<span class="badge badge-medium">Medium</span>';
+  return '<span class="badge badge-low">Low</span>';
+}
+function badgeResult(v) {
+  if (!v || v === 'Pending')  return '<span class="badge badge-pending">Pending</span>';
+  if (v === 'Correct')        return '<span class="badge badge-correct">Correct</span>';
+  if (v === 'Wrong')          return '<span class="badge badge-wrong">Wrong</span>';
+  if (v === 'Flat')           return '<span class="badge badge-flat">Flat</span>';
+  if (v === 'Ungraded')       return '<span class="badge badge-ungraded">Ungraded</span>';
+  return `<span class="badge badge-ungraded">${v}</span>`;
+}
+// == accuracy-stats (tested by tests/test_dashboard_stats.py — keep these markers) ==
+function calcAccuracy(rows, col) {
+  const graded  = rows.filter(r => r[col] === 'Correct' || r[col] === 'Wrong');
+  const correct = graded.filter(r => r[col] === 'Correct').length;
+  const wrong   = graded.filter(r => r[col] === 'Wrong').length;
+  const pending = rows.filter(r => !r[col] || r[col] === 'Pending').length;
+  const flat    = rows.filter(r => r[col] === 'Flat').length;
+  return { correct, wrong, pending, flat, total: rows.length,
+           pct: graded.length > 0 ? Math.round(correct / graded.length * 100) : null };
+}
+
+// Accuracy stats count each asset once per day: the FIRST row of the day — the
+// same rule main.py has used since 2026-10-06 and the audit uses. Same-day
+// re-runs (219 extra rows in June) otherwise inflate the numbers.
+function dedupeFirstPerAssetDay(rows) {
+  const seen = new Set();
+  return rows.filter(r => {
+    const key = (r.asset || '') + '|' + String(r.timestamp || '').slice(0, 10);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+// == end accuracy-stats ==
+
+// ── Signal chip coloring ──
+const BULL_SIGS = new Set(['safe haven','rate cut','dovish fed','dollar weakens','inflation cools',
+  'yields fall','opec cuts','inventory draw','demand rise','supply disruption','bitcoin etf',
+  'institutional buy','regulatory clarity','halving','risk appetite','earnings beat',
+  'economic growth','market rally','rsi_oversold','rsi_low','macd_bullish']);
+const BEAR_SIGS = new Set(['strong dollar','rate hike','hawkish fed','yield spike','opec hikes',
+  'inventory build','demand weakness','recession fears','regulatory crackdown','exchange hack',
+  'risk off','earnings miss','recession','rsi_high','rsi_overbought','macd_bearish']);
+
+function signalChip(sig) {
+  const s = sig.trim().toLowerCase();
+  if (BULL_SIGS.has(s)) return `<span class="signal-chip" style="background:#1a3a2a;color:#3fb950">${s}</span>`;
+  if (BEAR_SIGS.has(s)) return `<span class="signal-chip" style="background:#3a1a1a;color:#f85149">${s}</span>`;
+  return `<span class="signal-chip" style="background:#1a1a2e;color:#58a6ff">${s}</span>`;
+}
+
+// ── Live sub-tab switching ──
+// Toggles between "Ready Now" and "Watching" grids inside the Live Trading tab
+function switchLiveTab(tab) {
+  currentLiveTab = tab;
+  document.getElementById('subtab-ready').classList.toggle('active', tab === 'ready');
+  document.getElementById('subtab-watching').classList.toggle('active', tab === 'watching');
+  // Setting display:'' removes the inline style and lets .asset-grid { display:grid } apply
+  document.getElementById('grid-ready').style.display    = tab === 'ready'    ? '' : 'none';
+  document.getElementById('grid-watching').style.display = tab === 'watching' ? '' : 'none';
+}
+
+// ── Proximity: is this asset's entry price within 1.5× ATR of current live price? ──
+// This is the core of the Ready Now feature.
+// We use ATR (Average True Range) as the unit because it represents real volatility —
+// 1 ATR is the "typical" daily range for that asset.
+// A setup within 1.5 ATR means price is genuinely close to where you'd enter.
+function isReadyNow(r) {
+  if (!pricesLoaded) return false;
+  if (FLAGGED_ASSETS.has(r.asset)) return false; // historically unprofitable — never show as "ready"
+  const livePrice  = livePrices[r.asset];
+  const entryPrice = parseFloat(r.entry_price);
+  const atr        = parseFloat(r.atr);
+  if (!livePrice || !(entryPrice > 0) || !(atr > 0)) return false;
+  return Math.abs(livePrice - entryPrice) / atr <= 1.5;
+}
+
+// ── Proximity bar HTML ──
+// Renders the live price + distance-to-entry visualization at the bottom of each card.
+// The bar fills left-to-right as price approaches the entry (100% = at entry, 0% = 3+ ATR away).
+function buildProximityHTML(r) {
+  const livePrice  = livePrices[r.asset];
+  const entryPrice = parseFloat(r.entry_price);
+  const atr        = parseFloat(r.atr);
+  const hasEntry   = entryPrice > 0;
+
+  if (!pricesLoaded) {
+    return `<div class="prox-loading"><span class="prox-loading-text">⟳ Loading live price...</span></div>`;
+  }
+
+  const liveFmt = livePrice ? fmtPrice(livePrice) : '—';
+  const liveColor = isReadyNow(r) ? 'var(--green)' : 'var(--text)';
+
+  if (!livePrice) {
+    return `<div class="proximity-section">
+      <div class="prox-header">
+        <div><div class="prox-live-label">Live Price</div>
+        <div class="prox-live-price">—</div></div>
+        <span class="prox-status-badge watching">Unavailable</span>
+      </div>
+    </div>`;
+  }
+
+  if (!hasEntry) {
+    return `<div class="proximity-section">
+      <div class="prox-header">
+        <div><div class="prox-live-label">Live Price</div>
+        <div class="prox-live-price" style="color:${liveColor}">${liveFmt}</div></div>
+        <span class="prox-status-badge watching">No Setup</span>
+      </div>
+    </div>`;
+  }
+
+  const distanceAtr = atr > 0 ? Math.abs(livePrice - entryPrice) / atr : 999;
+  const ready       = distanceAtr <= 1.5;
+  // Fill 100% when at entry, 0% when 3+ ATR away
+  const fillPct     = Math.max(0, Math.min(100, (1 - distanceAtr / 3) * 100));
+  const fillStyle   = ready
+    ? 'background:linear-gradient(90deg,#2a7d3a,#3fb950);box-shadow:0 0 6px rgba(63,185,80,0.5)'
+    : 'background:linear-gradient(90deg,#2d5fc4,#4f8ef7)';
+
+  return `<div class="proximity-section ${ready ? 'prox-ready' : ''}">
+    <div class="prox-header">
+      <div>
+        <div class="prox-live-label">Live Price</div>
+        <div class="prox-live-price" style="color:${liveColor}">${liveFmt}</div>
+      </div>
+      <span class="prox-status-badge ${ready ? 'ready' : 'watching'}">${ready ? '● Ready Now' : '○ Watching'}</span>
+    </div>
+    <div class="prox-bar-row">
+      <div class="prox-bar-bg"><div class="prox-bar-fill" style="${fillStyle};width:${fillPct.toFixed(0)}%"></div></div>
+      <span class="prox-distance-text">${distanceAtr.toFixed(1)} ATR to entry</span>
+    </div>
+  </div>`;
+}
+
+// ── Single card HTML builder ──
+// Extracted from the old inline .map() so it can be called for both grids.
+// isTop = true for the highest-scored card in each section (gets the pulse animation).
+// Mirrors HISTORICALLY_UNPROFITABLE_MODES in pipeline/self_trainer.py — the
+// frontend can't import that Python set directly, so it's duplicated here.
+// Keep in sync if that set ever changes.
+const FLAGGED_ASSETS = new Set([
+  'BTC/USD (Bitcoin)', 'ETH/USD (Ethereum)', 'SOL/USD (Solana)', 'XRP/USD (Ripple)',
+  'EUR/USD', 'GBP/USD',
+]);
+
+function buildCardHTML(r, isTop) {
+  const score   = parseFloat(r.setup_score) || 0;
+  const bias    = r.bias || 'Neutral';
+  const conf    = r.confidence || 'Low';
+  const trend   = r.trend || '';
+  const ready   = pricesLoaded && isReadyNow(r);
+  const flagged = FLAGGED_ASSETS.has(r.asset);
+
+  const borderClass = flagged ? 'flagged-card'
+    : ready ? 'ready-card'
+    : bias === 'Bullish' ? 'bullish-card'
+    : bias === 'Bearish' ? 'bearish-card' : 'neutral-card';
+  const flaggedBanner = flagged
+    ? '<div class="flagged-banner">⚠ HISTORICALLY UNPROFITABLE — DO NOT TRADE ⚠</div>' : '';
+  const biasColor = bias === 'Bullish' ? '#3fb950' : bias === 'Bearish' ? '#f85149' : '#8b96a5';
+
+  const topClass  = isTop ? ' top-card' : '';
+  // Ready tag takes priority over Top Setup tag; a card can't have both
+  const topTag    = isTop && !ready ? '<div class="top-tag">Top Setup</div>' : '';
+  const readyTag  = ready           ? '<div class="ready-now-tag">● Ready Now</div>' : '';
+
+  const trendIcon  = trend === 'Up' ? '↑' : trend === 'Down' ? '↓' : '→';
+  const trendBg    = trend === 'Up' ? '#1a3a2a' : trend === 'Down' ? '#3a1a1a' : '#1e1e2e';
+  const trendColor = trend === 'Up' ? '#3fb950' : trend === 'Down' ? '#f85149' : '#8b96a5';
+  const trendHTML  = trend
+    ? `<span class="ac-trend-pill" style="background:${trendBg};color:${trendColor}">${trendIcon} ${trend}</span>` : '';
+
+  const rsiNum   = parseFloat(r.rsi);
+  const rsiLabel = isNaN(rsiNum) ? '—'
+    : rsiNum >= 70 ? `${rsiNum.toFixed(0)} Overbought`
+    : rsiNum >= 60 ? `${rsiNum.toFixed(0)} High`
+    : rsiNum <= 30 ? `${rsiNum.toFixed(0)} Oversold`
+    : rsiNum <= 40 ? `${rsiNum.toFixed(0)} Low`
+    : `${rsiNum.toFixed(0)} Neutral`;
+  const rsiColor = isNaN(rsiNum) ? '#8b96a5'
+    : rsiNum >= 70 ? '#f85149' : rsiNum <= 30 ? '#3fb950'
+    : rsiNum >= 60 ? '#d29922' : rsiNum <= 40 ? '#58a6ff' : '#8b96a5';
+
+  const macdRaw   = r.macd_signal || '';
+  const macdLabel = macdRaw.includes('Bullish') ? '▲ Bullish'
+    : macdRaw.includes('Bearish') ? '▼ Bearish' : macdRaw || '—';
+  const macdColor = macdRaw.includes('Bullish') ? '#3fb950'
+    : macdRaw.includes('Bearish') ? '#f85149' : '#8b96a5';
+
+  const sigRaw   = r.triggered_signals || '';
+  const sigChips = sigRaw
+    ? sigRaw.split('|').filter(s => s.trim()).slice(0, 6).map(signalChip).join('')
+    : `<span class="signal-chip" style="background:#181d25;color:#4d5663">no signals</span>`;
+
+  const ep = r.entry_price;
+  const hasEntry   = ep && ep !== '' && ep !== 'None' && ep !== '0' && parseFloat(ep) > 0;
+  const atrVal     = r.atr && parseFloat(r.atr) > 0 ? parseFloat(r.atr) : null;
+  const stopMethod = r.stop_method || '';
+  const isAtrStop  = stopMethod.toLowerCase().includes('atr');
+  const atrChip    = atrVal
+    ? `<span class="atr-chip ${isAtrStop ? 'atr-active' : 'atr-fallback'}">${isAtrStop ? 'ATR Stop' : 'Flat Stop'} · ATR ${atrVal.toFixed(4)}</span>`
+    : '';
+  const entryHTML = hasEntry ? `
+    <div class="ac-entry">
+      <div class="ac-entry-title">Entry Levels ${atrChip}</div>
+      <div class="ac-entry-grid">
+        <div class="ac-entry-row"><span class="ac-entry-label">Entry</span><span class="ac-entry-val">${fmtPrice(parseFloat(r.entry_price))}</span></div>
+        <div class="ac-entry-row"><span class="ac-entry-label">R/R</span><span class="ac-entry-val" style="color:#58a6ff">${r.risk_reward || '—'}x</span></div>
+        <div class="ac-entry-row"><span class="ac-entry-label">Stop</span><span class="ac-entry-val" style="color:#f85149">${fmtPrice(parseFloat(r.stop_loss))}</span></div>
+        <div class="ac-entry-row"><span class="ac-entry-label">Target</span><span class="ac-entry-val" style="color:#3fb950">${fmtPrice(parseFloat(r.take_profit))}</span></div>
+      </div>
+    </div>` : '';
+
+  return `
+    <div class="asset-card ${borderClass}${topClass}">
+      ${flaggedBanner}
+      ${topTag}${readyTag}
+      <div class="ac-header">
+        <div class="ac-name">${r.asset || '—'}</div>
+        <div class="ac-ts">${fmtTimestamp(r.timestamp)}</div>
+      </div>
+      <div class="ac-bias-row">
+        <div class="ac-bias-big" style="color:${biasColor}">${bias.toUpperCase()}</div>
+        ${badgeConf(conf)}${trendHTML}
+      </div>
+      <div class="ac-decision">${badgeDecision(r.decision_status || 'Wait')}</div>
+      <div class="ac-score-row">
+        <div class="ac-score-num" style="color:${scoreColor(score)}">${score}/100</div>
+        <div class="score-bar-bg"><div class="score-bar" style="${scoreBarStyle(score)};width:${score}%"></div></div>
+      </div>
+      <div class="ac-levels">
+        <div class="ac-level"><div class="ac-level-label">Support</div><div class="ac-level-value" style="color:#3fb950">${fmtPrice(parseFloat(r.support))}</div></div>
+        <div class="ac-level"><div class="ac-level-label">Resistance</div><div class="ac-level-value" style="color:#f85149">${fmtPrice(parseFloat(r.resistance))}</div></div>
+      </div>
+      <div class="ac-tech-row">
+        <div class="ac-tech-item"><div class="ac-tech-label">RSI (14)</div><div class="ac-tech-value" style="color:${rsiColor}">${rsiLabel}</div></div>
+        <div class="ac-tech-item"><div class="ac-tech-label">MACD</div><div class="ac-tech-value" style="color:${macdColor}">${macdLabel}</div></div>
+      </div>
+      <div class="ac-signals">${sigChips}</div>
+      ${entryHTML}
+      ${buildProximityHTML(r)}
+      ${buildFillStatsHTML(r)}
+    </div>`;
+}
+
+// ── Historical fill-time stats ──
+// "When will I actually hit the trade" — answered from the 5-year backtest
+// instead of a guess. Fetched once on load from /api/fill-stats (only changes
+// when someone reruns backtest.py, so no need to refresh every 5 minutes).
+async function fetchFillStats() {
+  try {
+    const resp = await fetch('/api/fill-stats?' + Date.now());
+    if (!resp.ok) return;
+    fillStats = await resp.json();
+    if (allRows.length) renderLiveTradingCards(allRows);
+  } catch (e) { /* stats are a nice-to-have — silently skip if unavailable */ }
+}
+
+function buildFillStatsHTML(r) {
+  const s = fillStats[r.asset];
+  if (!s) return '';
+  const fillPct  = s.same_day_pct + s.within_5d_pct;
+  const barColor = fillPct >= 15
+    ? 'linear-gradient(90deg,#2a7d3a,#3fb950)'
+    : 'linear-gradient(90deg,#2d5fc4,#4f8ef7)';
+  return `<div class="fillstat-section">
+    <div class="fillstat-title">Fill odds &middot; 5-yr test, n=${s.n}</div>
+    <div class="fillstat-headline">${fillPct}<span class="fillstat-pct">%</span>
+      <span class="fillstat-headline-sub">chance it triggers within 5 days</span></div>
+    <div class="fillstat-bar-bg"><div class="fillstat-bar-fill" style="background:${barColor};width:${fillPct}%"></div></div>
+    <div class="fillstat-note">${s.same_day_pct}% same day, ${s.within_5d_pct}% in the days after. The rest of the time it
+      just waits for a better price — no trade taken means no risk taken, not a loss.</div>
+  </div>`;
+}
+
+// ── Fetch live prices from server then re-render cards ──
+// Called on page load and every 5 minutes by the countdown timer.
+// The server fetches all 17 prices in parallel so this usually completes in 5-8 seconds.
+async function fetchLivePricesAndUpdate() {
+  const dot    = document.getElementById('price-dot');
+  const status = document.getElementById('price-status');
+  if (status) status.textContent = 'Fetching live prices...';
+  if (dot)    dot.className = 'live-status-dot';
+
+  try {
+    const resp = await fetch('/api/live-prices?' + Date.now());
+    if (!resp.ok) throw new Error('server error');
+    const data = await resp.json();
+    livePrices  = data;
+    pricesLoaded = true;
+
+    const t = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (status) status.textContent = `Live prices updated · ${t}`;
+    if (dot)    dot.className = 'live-status-dot live';
+
+    if (allRows.length > 0) renderLiveTradingCards(allRows);
+    startRefreshCountdown();
+  } catch (e) {
+    if (status) status.textContent = 'Could not fetch live prices — using report data';
+    if (dot)    dot.className = 'live-status-dot';
+  }
+}
+
+// ── 5-minute refresh countdown ──
+function startRefreshCountdown() {
+  clearInterval(countdownInterval);
+  refreshCountdown = 300;
+  updateCountdownDisplay();
+  countdownInterval = setInterval(() => {
+    refreshCountdown--;
+    updateCountdownDisplay();
+    if (refreshCountdown <= 0) {
+      clearInterval(countdownInterval);
+      fetchLivePricesAndUpdate();
+    }
+  }, 1000);
+}
+
+function updateCountdownDisplay() {
+  const el = document.getElementById('refresh-countdown-text');
+  if (!el) return;
+  const m = Math.floor(refreshCountdown / 60);
+  const s = refreshCountdown % 60;
+  el.textContent = `Refreshing in ${m}:${s.toString().padStart(2, '0')}`;
+}
+
+// ── Tab 1 — Live Trading ──
+function renderLiveTradingCards(rows) {
+  allRows = rows; // store globally so fetchLivePricesAndUpdate can re-render
+
+  const byAsset = {};
+  rows.forEach(r => {
+    if (!byAsset[r.asset] || r.timestamp > byAsset[r.asset].timestamp)
+      byAsset[r.asset] = r;
+  });
+
+  const gridReady    = document.getElementById('grid-ready');
+  const gridWatching = document.getElementById('grid-watching');
+
+  if (Object.keys(byAsset).length === 0) {
+    gridReady.innerHTML    = '<div class="no-data-card">No trade data yet — run <code>python main.py</code> first.</div>';
+    gridWatching.innerHTML = '';
+    return;
+  }
+
+  const cards = Object.values(byAsset)
+    .sort((a, b) => parseFloat(b.setup_score || 0) - parseFloat(a.setup_score || 0));
+
+  if (!pricesLoaded) {
+    // Prices not yet loaded: show all cards in Watching while Ready shows a loading message.
+    // Once fetchLivePricesAndUpdate() resolves it calls renderLiveTradingCards again to sort them.
+    gridReady.innerHTML = `<div class="empty-ready-msg">⟳ Fetching live prices to find ready setups...</div>`;
+    gridWatching.innerHTML = cards.map((r, idx) =>
+      buildCardHTML(r, idx === 0 && cards.length > 1 && parseFloat(r.setup_score || 0) > 0)
+    ).join('');
+    document.getElementById('ready-count').textContent    = '...';
+    document.getElementById('watching-count').textContent = cards.length;
+    return;
+  }
+
+  const readyCards    = cards.filter(r =>  isReadyNow(r));
+  const watchingCards = cards.filter(r => !isReadyNow(r));
+
+  document.getElementById('ready-count').textContent    = readyCards.length;
+  document.getElementById('watching-count').textContent = watchingCards.length;
+
+  // Ready Now grid
+  if (readyCards.length === 0) {
+    gridReady.innerHTML = `<div class="empty-ready-msg">
+      No setups are close to their entry zone right now.<br>
+      <span style="color:var(--text-faint);font-size:12px">Price needs to move toward the entry levels. Switch to <strong>Watching</strong> to see all ${cards.length} active setups.</span>
+    </div>`;
+  } else {
+    gridReady.innerHTML = readyCards.map((r, idx) =>
+      buildCardHTML(r, idx === 0 && readyCards.length > 1 && parseFloat(r.setup_score || 0) > 0)
+    ).join('');
+  }
+
+  // Watching grid
+  gridWatching.innerHTML = watchingCards.length > 0
+    ? watchingCards.map((r, idx) => buildCardHTML(r, false)).join('')
+    : `<div class="empty-ready-msg">All setups are in the <strong>Ready Now</strong> tab.</div>`;
+}
+
+// ── Tab 2 — Bot Accuracy ──
+// == scorecard ==
+const SC_FEW_TRADES = 30;   // below this the average R is mostly noise
+const SC_NAMES = {XAU_USD: 'Gold', XAG_USD: 'Silver', WTICO_USD: 'US Oil', EUR_USD: 'EUR/USD',
+                  GBP_USD: 'GBP/USD', USD_JPY: 'USD/JPY', TOTAL: 'All 6'};
+
+function scR(v, digits = 3) {
+  if (v === null || v === undefined || isNaN(v)) return '<span class="sc-dim">—</span>';
+  const cls = v > 0 ? 'sc-pos' : v < 0 ? 'sc-neg' : '';
+  return `<span class="${cls}">${v > 0 ? '+' : ''}${v.toFixed(digits)}</span>`;
+}
+
+function scPct(v, digits = 0) {
+  return (v === null || v === undefined || isNaN(v)) ? '<span class="sc-dim">—</span>' : (v * 100).toFixed(digits) + '%';
+}
+
+function scRange(s) {
+  if (s.ci_low === null || s.ci_low === undefined) return '';
+  return `<div class="sc-range">95%: ${s.ci_low.toFixed(2)} to ${s.ci_high.toFixed(2)}</div>`;
+}
+
+function scMoneyTable(card, instruments, riskPct) {
+  const head = `<thead><tr><th>Market</th><th class="num">Avg R per trade<br>after costs</th><th class="num">Filled trades</th>
+    <th class="num">Setups · fill rate</th><th class="num">Total R</th><th class="num">Worst drawdown<br>R · % at ${riskPct}%</th>
+    <th class="num">Costs per trade<br>spread · financing</th></tr></thead>`;
+  const rows = [...instruments, 'TOTAL'].map(inst => {
+    const s = card[inst];
+    const few = s.filled > 0 && s.filled < SC_FEW_TRADES ? `<div class="sc-few">too few trades to judge</div>` : '';
+    return `<tr class="${inst === 'TOTAL' ? 'total' : ''}"><td>${SC_NAMES[inst] || inst}</td>
+      <td class="num">${scR(s.avg_r)}${scRange(s)}${few}</td>
+      <td class="num">${s.filled}</td>
+      <td class="num">${s.setups} · ${scPct(s.fill_rate)}</td>
+      <td class="num">${scR(s.total_r, 1)}</td>
+      <td class="num">${s.filled ? `-${s.max_dd_r.toFixed(1)}R · -${s.max_dd_pct.toFixed(1)}%` : '<span class="sc-dim">—</span>'}</td>
+      <td class="num">${s.avg_spread_at_fill_r !== null && s.avg_spread_at_fill_r !== undefined ? '-' + s.avg_spread_at_fill_r.toFixed(3) : '<span class="sc-dim">—</span>'}
+        · ${scR(s.avg_financing_r)}</td></tr>`;
+  }).join('');
+  return head + '<tbody>' + rows + '</tbody>';
+}
+
+function scGapTable(sc) {
+  const head = `<thead><tr><th>Market</th><th class="num">Live avg R</th><th class="num">Lab avg R<br>same dates</th>
+    <th class="num">Gap<br>live − lab same dates</th><th class="num">Lab avg R<br>all history</th><th class="num">Gap<br>live − lab all</th></tr></thead>`;
+  const rows = [...sc.instruments, 'TOTAL'].map(inst => `<tr class="${inst === 'TOTAL' ? 'total' : ''}">
+      <td>${SC_NAMES[inst] || inst}</td><td class="num">${scR(sc.live[inst].avg_r)}</td>
+      <td class="num">${scR(sc.lab_same_period[inst].avg_r)}</td><td class="num">${scR(sc.gap[inst].vs_lab_same_period)}</td>
+      <td class="num">${scR(sc.lab[inst].avg_r)}</td><td class="num">${scR(sc.gap[inst].vs_lab_all)}</td></tr>`).join('');
+  return head + '<tbody>' + rows + '</tbody>';
+}
+
+function scRealTable(sc) {
+  const head = `<thead><tr><th>Market</th><th class="num">Orders sent</th><th class="num">Filled · fill rate</th>
+    <th class="num">Closed</th><th class="num">Open</th><th class="num">Waiting</th><th class="num">Avg realized R</th>
+    <th class="num">P/L (account currency)</th></tr></thead>`;
+  const rows = [...sc.instruments, 'TOTAL'].map(inst => {
+    const s = sc.real[inst];
+    return `<tr class="${inst === 'TOTAL' ? 'total' : ''}"><td>${SC_NAMES[inst] || inst}</td>
+      <td class="num">${s.sent}</td><td class="num">${s.filled} · ${scPct(s.fill_rate)}</td><td class="num">${s.closed}</td>
+      <td class="num">${s.open}</td><td class="num">${s.waiting}</td><td class="num">${scR(s.avg_r)}</td>
+      <td class="num">${scR(s.total_pl, 2)}</td></tr>`;
+  }).join('');
+  return head + '<tbody>' + rows + '</tbody>';
+}
+
+function scOrdersTable(orders) {
+  if (!orders.length) return '<tbody><tr><td class="sc-dim">No orders sent yet.</td></tr></tbody>';
+  const head = `<thead><tr><th>Placed</th><th>Market</th><th>Side</th><th class="num">Entry</th><th class="num">Stop</th>
+    <th class="num">Target</th><th>Order</th><th>Trade</th><th class="num">P/L</th><th class="num">R</th></tr></thead>`;
+  const rows = orders.map(o => `<tr><td>${o.placed_at.replace('_', ' ').slice(0, 16)}</td><td>${SC_NAMES[o.oanda_instrument] || o.oanda_instrument}</td>
+      <td>${o.direction}</td><td class="num">${o.entry_price}</td><td class="num">${o.stop_loss}</td><td class="num">${o.take_profit}</td>
+      <td>#${o.order_id} ${o.order_state || 'PENDING'}</td><td>${o.trade_state ? o.trade_state + (o.close_reason ? ' (' + o.close_reason + ')' : '') : '<span class="sc-dim">—</span>'}</td>
+      <td class="num">${o.realized_pl ? scR(parseFloat(o.realized_pl), 2) : '<span class="sc-dim">—</span>'}</td>
+      <td class="num">${o.realized_r ? scR(parseFloat(o.realized_r), 2) : '<span class="sc-dim">—</span>'}</td></tr>`).join('');
+  return head + '<tbody>' + rows + '</tbody>';
+}
+
+function scHeadlineHTML(sc) {
+  const live = sc.live.TOTAL, lab = sc.lab.TOTAL;
+  const kpi = (label, num, sub) => `<div class="sc-kpi"><div class="k-label">${label}</div><div class="k-num">${num}</div><div class="k-sub">${sub}</div></div>`;
+  const verdict = s => s.ci_low === null || s.ci_low === undefined ? 'not enough trades yet'
+    : s.ci_high < 0 ? 'losing money (whole 95% range below 0)'
+    : s.ci_low > 0 ? 'making money (whole 95% range above 0)' : '95% range includes 0: no edge shown';
+  return kpi('Live · avg R after costs', scR(live.avg_r), `${live.filled} filled trades, ${verdict(live)}`)
+    + kpi('Lab · avg R after costs', scR(lab.avg_r), `${lab.filled} filled trades, ${verdict(lab)}`)
+    + kpi('Live · total R · worst drawdown', scR(live.total_r, 1), live.filled ? `drawdown -${live.max_dd_r.toFixed(1)}R = -${live.max_dd_pct.toFixed(1)}% of balance` : '—')
+    + kpi('Real OANDA orders', `${sc.real.TOTAL.filled}/${sc.real.TOTAL.sent}`, `filled / sent; P/L ${sc.real.TOTAL.total_pl.toFixed(2)}`);
+}
+
+function renderScorecard(sc) {
+  document.getElementById('sc-headline').innerHTML = scHeadlineHTML(sc);
+  const [first, last] = sc.live_period;
+  document.getElementById('sc-live-note').textContent = first
+    ? `Clean trade log (market-open rows, first per market per day), ${first} to ${last}. Each setup is graded once its window is over, from when its order was placed.`
+    : 'No graded setups yet.';
+  document.getElementById('sc-live').innerHTML = scMoneyTable(sc.live, sc.instruments, sc.risk_pct);
+  const lab = sc.lab.TOTAL;
+  document.getElementById('sc-lab-note').textContent = lab.first
+    ? `backtest_log.csv: one decision per market per weekday at 12:00 New York, ${lab.first} to ${lab.last}, OANDA mid for decisions, bid/ask + financing for results.`
+    : 'No OANDA lab results yet — run python backtest.py.';
+  document.getElementById('sc-lab').innerHTML = scMoneyTable(sc.lab, sc.instruments, sc.risk_pct);
+  document.getElementById('sc-gap').innerHTML = scGapTable(sc);
+  const lr = sc.live_vs_real;
+  document.getElementById('sc-real-note').textContent = `From oanda_fills.csv. Same setups both ways: ${lr.pairs} closed order(s)`
+    + (lr.pairs ? ` — graded ${lr.avg_sim_r.toFixed(2)}R on average, OANDA paid ${lr.avg_real_r.toFixed(2)}R.` : '.');
+  document.getElementById('sc-real').innerHTML = scRealTable(sc);
+  document.getElementById('sc-orders').innerHTML = scOrdersTable(sc.orders);
+}
+// == end scorecard ==
+
+function renderAccuracyTab(allRows, cleanRows) {
+  // Stats use the clean log (market-open rows, first row per asset per day — written by
+  // build_clean_views.py); if it isn't there yet, one row per asset per day.
+  // The raw figure (every row) is shown alongside.
+  const rows = cleanRows || dedupeFirstPerAssetDay(allRows);
+  const pending1d = rows.filter(r => !r.bias_result_1d || r.bias_result_1d === 'Pending' || r.bias_result_1d === 'Ungraded').length;
+  if (pending1d > 0) {
+    document.getElementById('pending-notice').style.display = 'block';
+    document.getElementById('pending-text').textContent = `${pending1d} trade${pending1d > 1 ? 's' : ''} still need grading`;
+  }
+  const tfs = [
+    { key: 'bias_result_1h', label: '1H direction (research)', sub: 'after 1 hour' },
+    { key: 'bias_result_4h', label: '4H direction (research)', sub: 'after 4 hours' },
+    { key: 'bias_result_1d', label: '1D direction', sub: 'after 24 hours' },
+  ];
+  const scores   = rows.map(r => parseFloat(r.setup_score)).filter(s => !isNaN(s));
+  const avgScore = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+  const grid = document.getElementById('acc-grid');
+  grid.innerHTML = tfs.map(tf => {
+    const acc = calcAccuracy(rows, tf.key);
+    const raw = calcAccuracy(allRows, tf.key);
+    const pct = acc.pct;
+    const rawText = raw.pct !== null
+      ? `raw, incl. same-day re-runs: ${raw.pct}% of ${raw.correct + raw.wrong}` : '';
+    const numColor = pct === null ? '#8b96a5' : pct >= 60 ? '#3fb950' : pct >= 45 ? '#d29922' : '#f85149';
+    const accentCls = pct === null ? 'accent-gray' : pct >= 60 ? 'accent-green' : pct >= 45 ? 'accent-yellow' : 'accent-red';
+    const barColor = pct === null ? '#3a4350' : pct >= 60 ? '#3fb950' : pct >= 45 ? '#d29922' : '#f85149';
+    const subText  = pct !== null ? `${acc.correct} correct / ${acc.wrong} wrong`
+      : acc.total > 0 ? 'No graded results yet' : 'No data yet';
+    return `<div class="acc-card ${accentCls}">
+      <div class="ac-label">${tf.label}</div>
+      <div class="acc-big-num" style="color:${numColor}">${pct !== null ? pct+'<span class="unit">%</span>' : '—'}</div>
+      <div class="ac-sub">${subText}</div>
+      <div class="ac-sub" style="font-size:11px">${rawText}</div>
+      <div class="big-bar-bg"><div class="big-bar-fill" style="background:${barColor};width:${pct||0}%"></div></div>
+      <div class="big-bar-legend">
+        <span><span class="dot" style="background:#3fb950"></span>${acc.correct} correct</span>
+        <span><span class="dot" style="background:#f85149"></span>${acc.wrong} wrong</span>
+        <span><span class="dot" style="background:#4d5663"></span>${acc.pending} pending</span>
+      </div></div>`;
+  }).join('') + `<div class="acc-card accent-blue">
+    <div class="ac-label">Avg Score</div>
+    <div class="acc-big-num" style="color:#58a6ff">${avgScore !== null ? avgScore+'<span class="unit">/100</span>' : '—'}</div>
+    <div class="ac-sub">setup quality average</div>
+    <div class="big-bar-bg"><div class="big-bar-fill" style="background:linear-gradient(90deg,#2d5fc4,#58a6ff);width:${avgScore||0}%"></div></div>
+    <div class="big-bar-legend"><span><span class="dot" style="background:#58a6ff"></span>${rows.length} asset-days (${allRows.length} raw rows)</span></div>
+  </div>`;
+
+  tradeHistoryRows = [...allRows].reverse();   // the history table still lists every row
+  tradeHistoryPage = 0;
+  if (tradeHistoryRows.length === 0) { document.getElementById('empty-msg').style.display = 'block'; return; }
+  renderTradeTablePage();
+}
+
+// Trade History is unbounded (grows by ~17 rows/day forever) — page it
+// instead of rendering everything, so this tab doesn't get longer every day.
+let tradeHistoryRows = [];
+let tradeHistoryPage = 0;
+const TRADE_PAGE_SIZE = 25;
+
+function renderTradeTablePage() {
+  const tbody = document.getElementById('trade-table');
+  const totalPages = Math.max(1, Math.ceil(tradeHistoryRows.length / TRADE_PAGE_SIZE));
+  tradeHistoryPage = Math.min(Math.max(tradeHistoryPage, 0), totalPages - 1);
+  const start = tradeHistoryPage * TRADE_PAGE_SIZE;
+  const pageRows = tradeHistoryRows.slice(start, start + TRADE_PAGE_SIZE);
+
+  tbody.innerHTML = pageRows.map(r => `<tr>
+    <td style="color:#8b96a5;font-size:11px;white-space:nowrap">${fmtTimestamp(r.timestamp)}</td>
+    <td style="font-weight:600;white-space:nowrap">${r.asset || '—'}${FLAGGED_ASSETS.has(r.asset) ? ' <span title="Historically unprofitable — see HISTORICALLY_UNPROFITABLE_MODES" style="color:#f85149">⚠</span>' : ''}</td>
+    <td>${badgeBias(r.bias)}</td>
+    <td>${badgeDecision(r.decision_status)}</td>
+    <td style="color:${scoreColor(parseFloat(r.setup_score))};font-weight:700">${r.setup_score || '—'}</td>
+    <td>${badgeResult(r.bias_result_1d)}</td>
+  </tr>`).join('');
+
+  const pager = document.getElementById('trade-pager');
+  pager.style.display = tradeHistoryRows.length > TRADE_PAGE_SIZE ? 'flex' : 'none';
+  document.getElementById('trade-page-label').textContent =
+    `Page ${tradeHistoryPage + 1} of ${totalPages} (${tradeHistoryRows.length} total)`;
+  document.getElementById('trade-prev').disabled = tradeHistoryPage === 0;
+  document.getElementById('trade-next').disabled = tradeHistoryPage >= totalPages - 1;
+}
+
+function changeTradePage(delta) {
+  tradeHistoryPage += delta;
+  renderTradeTablePage();
+}
+
+// ── Tab 3 — Training Data ──
+const SIGNAL_GROUPS = {
+  'Technical': ['rsi_oversold','rsi_low','rsi_high','rsi_overbought','macd_bullish','macd_bearish'],
+  'Dollar & Rates': ['dollar weakens','strong dollar','dollar rises','rate cut','dovish fed','fed pivot','rate hike','hawkish fed'],
+  'Yields & Bonds': ['yields fall','yield spike','yields rise','yields higher','bond selloff','poor auction'],
+  'Safe Haven': ['safe haven','flight to safety'],
+  'Inflation': ['inflation cools','inflation slows'],
+  'Oil & Energy': ['opec cuts','inventory draw','demand rise','supply disruption','opec hikes','inventory build','demand weakness','recession fears'],
+  'Crypto': ['bitcoin etf','institutional buy','regulatory clarity','halving','risk appetite','regulatory crackdown','exchange hack','risk off'],
+  'Stocks': ['earnings beat','economic growth','market rally','earnings miss','recession'],
+};
+
+function renderWeightsTab(w) {
+  const signals = w.signal_weights || {};
+  if (Object.keys(signals).length === 0) return;
+
+  if (w.last_trained && w.last_trained !== 'never') {
+    document.getElementById('trained-note').textContent = `Last trained: ${w.last_trained}`;
+  } else {
+    document.getElementById('trained-note').textContent = 'Not trained yet — all weights at default (1.0). Run train.py after 30+ graded results.';
+  }
+
+  // Flatten nested (per-mode) format to single display values by averaging
+  let flat = {};
+  const firstVal = Object.values(signals)[0];
+  if (firstVal && typeof firstVal === 'object') {
+    const counts = {};
+    for (const mode of Object.values(signals)) {
+      for (const [sig, val] of Object.entries(mode)) {
+        if (!flat[sig]) { flat[sig] = 0; counts[sig] = 0; }
+        flat[sig] += val; counts[sig]++;
+      }
+    }
+    for (const sig of Object.keys(flat)) flat[sig] = flat[sig] / counts[sig];
+  } else {
+    flat = signals;
+  }
+
+  const section = document.getElementById('weights-section');
+  const seen = new Set();
+  let html = '';
+  for (const [groupName, groupSignals] of Object.entries(SIGNAL_GROUPS)) {
+    const inGroup = groupSignals.filter(s => s in flat);
+    if (inGroup.length === 0) continue;
+    html += `<div class="weight-group-title">${groupName}</div>`;
+    inGroup.forEach(s => { seen.add(s); html += renderWeightRow(s, flat[s]); });
+    html += `<hr class="weight-divider">`;
+  }
+  const others = Object.entries(flat).filter(([s]) => !seen.has(s));
+  if (others.length > 0) {
+    html += `<div class="weight-group-title">Other</div>`;
+    others.forEach(([s, v]) => { html += renderWeightRow(s, v); });
+  }
+  section.innerHTML = html.replace(/<hr class="weight-divider">$/, '');
+}
+
+function renderWeightRow(signal, val) {
+  const barPct  = Math.round(Math.min(100, Math.max(2, ((val - 0.5) / 1.5) * 100)));
+  const moved   = Math.abs(val - 1.0) > 0.04;
+  const barStyle = !moved ? 'background:#3a4350'
+    : val > 1.0 ? 'background:linear-gradient(90deg,#2a7d3a,#3fb950);box-shadow:0 0 6px rgba(63,185,80,0.4)'
+    : 'background:linear-gradient(90deg,#b33a34,#f85149);box-shadow:0 0 6px rgba(248,81,73,0.4)';
+  const valColor = !moved ? '#8b96a5' : val > 1.0 ? '#3fb950' : '#f85149';
+  const tag = !moved ? '<span style="color:#4d5663;font-size:10px">default</span>'
+    : val > 1.0 ? '<span style="color:#3fb950;font-size:10px">▲ boosted</span>'
+    : '<span style="color:#f85149;font-size:10px">▼ reduced</span>';
+  return `<div class="weight-row">
+    <span class="weight-signal">${signal}</span>
+    <span class="weight-tag">${tag}</span>
+    <div class="weight-bar-bg"><div class="weight-bar" style="${barStyle};width:${barPct}%"></div></div>
+    <span class="weight-val" style="color:${valColor}">${val.toFixed(2)}</span>
+  </div>`;
+}
+
+// ── Tab 4 — Reports ──
+function fmtReportFilename(fname) {
+  const m = fname.match(/(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})_(.+)\.txt/);
+  if (!m) return { date: fname, label: '' };
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return { date: `${months[parseInt(m[2])-1]} ${parseInt(m[3])}, ${m[4]}:${m[5]}`, label: m[6] };
+}
+
+function colorizeReport(text) {
+  return text.split('\n').map(line => {
+    const e = line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if (/^={10,}/.test(line) || /^-{10,}/.test(line))       return `<span style="color:#28313f">${e}</span>`;
+    if (/^\d+\.\s+[A-Z]/.test(line))                         return `<span style="color:#58a6ff;font-weight:700">${e}</span>`;
+    if (/Bias:\s*Bullish/i.test(line))                        return `<span style="color:#3fb950;font-weight:700">${e}</span>`;
+    if (/Bias:\s*Bearish/i.test(line))                        return `<span style="color:#f85149;font-weight:700">${e}</span>`;
+    if (/Confidence:\s*High/i.test(line))                     return `<span style="color:#58a6ff">${e}</span>`;
+    if (/Confidence:\s*Medium/i.test(line))                   return `<span style="color:#d29922">${e}</span>`;
+    if (/Decision Status:\s*Watch Long/i.test(line))          return `<span style="color:#3fb950">${e}</span>`;
+    if (/Decision Status:\s*Watch Short/i.test(line))         return `<span style="color:#f85149">${e}</span>`;
+    if (/Setup Score:|Setup Quality:/i.test(line))            return `<span style="color:#58a6ff">${e}</span>`;
+    if (/Key Support:/i.test(line))                           return `<span style="color:#3fb950">${e}</span>`;
+    if (/Key Resistance:/i.test(line))                        return `<span style="color:#f85149">${e}</span>`;
+    if (/TRADING RESEARCH REPORT/.test(line))                 return `<span style="color:#e8edf4;font-weight:700">${e}</span>`;
+    if (/SUMMARY/.test(line))                                 return `<span style="color:#e8edf4;font-weight:700">${e}</span>`;
+    if (/^- /.test(line))                                     return `<span style="color:#c9d1d9">${e}</span>`;
+    return `<span style="color:#8b96a5">${e}</span>`;
+  }).join('\n');
+}
+
+async function loadReports() {
+  const listEl   = document.getElementById('reports-list');
+
+  // Opened as a plain file — the /api/reports endpoint can't exist.
+  if (IS_FILE) {
+    showServerBanner();
+    listEl.innerHTML = `<div class="reports-msg">
+      Reports need the local server.<br><br>
+      Run <code>python view_dashboard.py</code> in the project folder, then use the tab that opens.</div>`;
+    return;
+  }
+
+  try {
+    const resp = await fetch('/api/reports?' + Date.now());
+    if (!resp.ok) throw new Error();
+    const files = await resp.json();
+    if (files.length === 0) {
+      listEl.innerHTML = '<div class="reports-msg">No reports yet.<br>Run <code>python main.py</code> to generate one.</div>';
+      return;
+    }
+    listEl.innerHTML = files.map((fname, idx) => {
+      const { date, label } = fmtReportFilename(fname);
+      return `<div class="report-item${idx===0?' selected':''}" onclick="selectReport('${fname}',this)">
+        <div class="report-item-date">${date}</div>
+        <div class="report-item-label">${label}</div>
+      </div>`;
+    }).join('');
+    // Auto-load most recent
+    selectReport(files[0], listEl.querySelector('.report-item'));
+  } catch(e) {
+    showServerBanner();
+    listEl.innerHTML = `<div class="reports-msg" style="color:#ff9b94">
+      Could not reach the report server.<br><br>
+      Make sure <code>python view_dashboard.py</code> is running, then refresh.</div>`;
+  }
+}
+
+async function selectReport(fname, el) {
+  document.querySelectorAll('.report-item').forEach(i => i.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  const viewerEl = document.getElementById('reports-viewer');
+  viewerEl.innerHTML = '<div class="reports-loading">Loading...</div>';
+  try {
+    const resp = await fetch('reports/txt/' + encodeURIComponent(fname) + '?' + Date.now());
+    if (!resp.ok) throw new Error();
+    const text = await resp.text();
+    viewerEl.innerHTML = colorizeReport(text);
+    viewerEl.scrollTop = 0;
+  } catch(e) {
+    viewerEl.innerHTML = '<div class="reports-loading" style="color:#f85149">Could not load report file.</div>';
+  }
+}
+
+// There is no 'asset-grid' element — the two real grids are 'grid-ready'/'grid-watching'.
+// Writing to a non-existent id used to throw inside the CSV-failure catch block below,
+// which aborted loadAll() before the weights/Training tab fetch ever ran.
+function setGridMessage(html) {
+  document.getElementById('grid-ready').innerHTML    = html;
+  document.getElementById('grid-watching').innerHTML = html;
+}
+
+// ── Main load — each data source is independent, so partial data still renders ──
+async function loadScorecard() {
+  const err = document.getElementById('sc-error');
+  if (IS_FILE) {
+    err.innerHTML = 'The scorecard is computed by the local server. Run <code>python view_dashboard.py</code>.';
+    err.style.display = 'block';
+    return;
+  }
+  try {
+    const resp = await fetch('/api/scorecard?' + Date.now());
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    renderScorecard(await resp.json());
+  } catch (e) {
+    err.innerHTML = 'Could not build the scorecard (' + e.message + '). Run <code>python check_results.py</code> and <code>python backtest.py</code>, then refresh.';
+    err.style.display = 'block';
+  }
+}
+
+async function loadAll() {
+  if (IS_FILE) showServerBanner();
+  loadScorecard();
+
+  // 1) Trade log CSV → Live Trading + Accuracy tabs
+  //    Cards render immediately from CSV data, then live prices fetch runs in parallel.
+  let csvOk = false;
+  try {
+    const resp = await fetch('reports/tracker/trade_log.csv?' + Date.now());
+    if (!resp.ok) throw new Error();
+    const rows = parseCSV(await resp.text());
+    let cleanRows = null;
+    try {
+      const cresp = await fetch('reports/tracker/trade_log_clean.csv?' + Date.now());
+      if (cresp.ok) cleanRows = parseCSV(await cresp.text());
+    } catch(e) { /* clean view not built yet - fall back to per-day dedupe */ }
+    renderLiveTradingCards(rows);
+    renderAccuracyTab(rows, cleanRows);
+    csvOk = true;
+    // Kick off live price fetch — when it resolves, cards re-render into Ready/Watching
+    if (!IS_FILE) { fetchLivePricesAndUpdate(); fetchFillStats(); }
+  } catch(e) {
+    const liveErr = document.getElementById('live-error');
+    const accErr  = document.getElementById('acc-error');
+    if (IS_FILE) {
+      liveErr.innerHTML = 'Trade data can\'t load when the dashboard is opened as a plain file. Run <code>python view_dashboard.py</code> to start the local server.';
+      accErr.innerHTML  = liveErr.innerHTML;
+      setGridMessage('<div class="no-data-card">Waiting for the server.<br>Run <code>python view_dashboard.py</code> in the project folder — it opens the dashboard with live data.</div>');
+    } else {
+      // Server is running (it served this page) — the CSV just doesn't exist yet
+      liveErr.innerHTML = 'No trade data found. Run <code>python main.py</code> to generate your first run, then refresh.';
+      accErr.innerHTML  = liveErr.innerHTML;
+      setGridMessage('<div class="no-data-card">No data yet — run <code>python main.py</code> first, then hit ↻ Refresh.</div>');
+    }
+    liveErr.style.display = 'block';
+    accErr.style.display  = 'block';
+  }
+
+  // 2) Trained weights JSON → Training tab (independent of the CSV)
+  try {
+    const resp = await fetch('bias_weights.json?' + Date.now());
+    if (!resp.ok) throw new Error();
+    renderWeightsTab(await resp.json());
+  } catch(e) {
+    const trainErr = document.getElementById('train-error');
+    trainErr.innerHTML = IS_FILE
+      ? 'Weights can\'t load when opened as a plain file. Run <code>python view_dashboard.py</code> to start the server.'
+      : (csvOk
+          ? 'Trade data loaded, but <code>bias_weights.json</code> is missing — run <code>python train.py</code> after grading results.'
+          : 'Could not load <code>bias_weights.json</code>.');
+    trainErr.style.display = 'block';
+  }
+}
+
+loadAll();
+</script>
+</body>
+</html>

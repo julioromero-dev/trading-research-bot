@@ -1,0 +1,26 @@
+{
+  "environment": "practice",
+  "allow_live_trading": false,
+
+  "dry_run": true,
+
+  "risk_pct_per_trade": 0.5,
+  "max_open_positions": 5,
+  "max_daily_loss_pct": 2.0,
+  "max_usd_driven_positions": 2,
+  "max_total_exposure_x_balance": 3.0,
+  "usd_driven_instruments": ["EUR_USD", "GBP_USD", "XAU_USD", "XAG_USD", "USD_JPY"],
+  "correlated_groups": [["XAU_USD", "XAG_USD"]],
+  "max_signal_age_minutes": 60,
+  "order_expiry_trading_days": 5,
+  "close_after_trading_days": 5,
+
+  "asset_tags": {
+    "EUR_USD": "disqualified",
+    "GBP_USD": "disqualified",
+    "XAU_USD": "mixed",
+    "XAG_USD": "mixed",
+    "USD_JPY": "mixed",
+    "WTICO_USD": "unknown"
+  }
+}

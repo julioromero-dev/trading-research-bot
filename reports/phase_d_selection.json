@@ -1,0 +1,546 @@
+{
+ "rule": {
+  "history_by": "2004-12-31",
+  "spread_window": [
+   "2025-11-14T00:00:00+00:00",
+   "2026-11-14T00:00:00+00:00"
+  ],
+  "max_spread": 0.0005,
+  "per_cluster": 5
+ },
+ "measured": [
+  {
+   "instrument": "USD_JPY",
+   "name": "USD/JPY",
+   "cluster": "FX",
+   "group": "JPY",
+   "history_from": "2002-05-07",
+   "spread": 0.00010234137885936188,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_CAD",
+   "name": "USD/CAD",
+   "cluster": "FX",
+   "group": "CAD",
+   "history_from": "2002-05-08",
+   "spread": 0.00013070566539206862,
+   "hours": 6214
+  },
+  {
+   "instrument": "EUR_USD",
+   "name": "EUR/USD",
+   "cluster": "FX",
+   "group": "EUR",
+   "history_from": "2002-05-07",
+   "spread": 0.00013826358224695346,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_SGD",
+   "name": "USD/SGD",
+   "cluster": "FX",
+   "group": "SGD",
+   "history_from": "2002-05-08",
+   "spread": 0.00014023497148543654,
+   "hours": 6214
+  },
+  {
+   "instrument": "GBP_USD",
+   "name": "GBP/USD",
+   "cluster": "FX",
+   "group": "GBP",
+   "history_from": "2002-05-07",
+   "spread": 0.00014192661646948094,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_CHF",
+   "name": "USD/CHF",
+   "cluster": "FX",
+   "group": "CHF",
+   "history_from": "2002-05-07",
+   "spread": 0.00018731034830156166,
+   "hours": 6214
+  },
+  {
+   "instrument": "AUD_USD",
+   "name": "AUD/USD",
+   "cluster": "FX",
+   "group": "AUD",
+   "history_from": "2002-05-07",
+   "spread": 0.00018907165915831449,
+   "hours": 6214
+  },
+  {
+   "instrument": "NZD_USD",
+   "name": "NZD/USD",
+   "cluster": "FX",
+   "group": "NZD",
+   "history_from": "2002-09-24",
+   "spread": 0.00025633576574985784,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_MXN",
+   "name": "USD/MXN",
+   "cluster": "FX",
+   "group": "MXN",
+   "history_from": "2002-05-07",
+   "spread": 0.0002742410370083716,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_CZK",
+   "name": "USD/CZK",
+   "cluster": "FX",
+   "group": "CZK",
+   "history_from": "2004-06-01",
+   "spread": 0.00032521551553378516,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_SEK",
+   "name": "USD/SEK",
+   "cluster": "FX",
+   "group": "SEK",
+   "history_from": "2004-06-01",
+   "spread": 0.0003893772158795819,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_NOK",
+   "name": "USD/NOK",
+   "cluster": "FX",
+   "group": "NOK",
+   "history_from": "2003-09-02",
+   "spread": 0.0004147189876999844,
+   "hours": 6213
+  },
+  {
+   "instrument": "USD_PLN",
+   "name": "USD/PLN",
+   "cluster": "FX",
+   "group": "PLN",
+   "history_from": "2004-06-01",
+   "spread": 0.00049626304338995,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_ZAR",
+   "name": "USD/ZAR",
+   "cluster": "FX",
+   "group": "ZAR",
+   "history_from": "2002-05-08",
+   "spread": 0.0005027903665530548,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_THB",
+   "name": "USD/THB",
+   "cluster": "FX",
+   "group": "THB",
+   "history_from": "2004-01-20",
+   "spread": 0.0006220319265867389,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_HUF",
+   "name": "USD/HUF",
+   "cluster": "FX",
+   "group": "HUF",
+   "history_from": "2004-06-01",
+   "spread": 0.0007987651682217327,
+   "hours": 6214
+  },
+  {
+   "instrument": "SOYBN_USD",
+   "name": "Soybeans",
+   "cluster": "agriculture",
+   "group": "soybeans",
+   "history_from": "2003-03-17",
+   "spread": 0.0015243902439023907,
+   "hours": 4727
+  },
+  {
+   "instrument": "WHEAT_USD",
+   "name": "Wheat",
+   "cluster": "agriculture",
+   "group": "wheat",
+   "history_from": "2003-03-17",
+   "spread": 0.001707941929974496,
+   "hours": 4726
+  },
+  {
+   "instrument": "SUGAR_USD",
+   "name": "Sugar",
+   "cluster": "agriculture",
+   "group": "sugar",
+   "history_from": "2003-03-04",
+   "spread": 0.0017115081890306315,
+   "hours": 2474
+  },
+  {
+   "instrument": "CORN_USD",
+   "name": "Corn",
+   "cluster": "agriculture",
+   "group": "corn",
+   "history_from": "2003-03-17",
+   "spread": 0.0022773855613754924,
+   "hours": 4692
+  },
+  {
+   "instrument": "DE10YB_EUR",
+   "name": "Bund",
+   "cluster": "bonds",
+   "group": "Germany",
+   "history_from": "2003-03-07",
+   "spread": 0.00012072434607646332,
+   "hours": 5164
+  },
+  {
+   "instrument": "USB02Y_USD",
+   "name": "US 2Y T-Note",
+   "cluster": "bonds",
+   "group": "US",
+   "history_from": "2003-04-01",
+   "spread": 0.00013543712331559756,
+   "hours": 5887
+  },
+  {
+   "instrument": "USB05Y_USD",
+   "name": "US 5Y T-Note",
+   "cluster": "bonds",
+   "group": "US",
+   "history_from": "2003-04-01",
+   "spread": 0.00016651710963302112,
+   "hours": 5851
+  },
+  {
+   "instrument": "USB10Y_USD",
+   "name": "US 10Y T-Note",
+   "cluster": "bonds",
+   "group": "US",
+   "history_from": "2003-03-21",
+   "spread": 0.00023280489663062974,
+   "hours": 5904
+  },
+  {
+   "instrument": "UK10YB_GBP",
+   "name": "UK 10Y Gilt",
+   "cluster": "bonds",
+   "group": "UK",
+   "history_from": "2003-06-27",
+   "spread": 0.0003414134516900095,
+   "hours": 2520
+  },
+  {
+   "instrument": "USB30Y_USD",
+   "name": "US T-Bond",
+   "cluster": "bonds",
+   "group": "US",
+   "history_from": "2003-03-21",
+   "spread": 0.0003646713510628552,
+   "hours": 5819
+  },
+  {
+   "instrument": "BCO_USD",
+   "name": "Brent Crude Oil",
+   "cluster": "energy",
+   "group": "crude oil",
+   "history_from": "2003-08-19",
+   "spread": 0.0004770195884378323,
+   "hours": 5700
+  },
+  {
+   "instrument": "WTICO_USD",
+   "name": "West Texas Oil",
+   "cluster": "energy",
+   "group": "crude oil",
+   "history_from": "2003-01-23",
+   "spread": 0.0004806710167392725,
+   "hours": 5901
+  },
+  {
+   "instrument": "NATGAS_USD",
+   "name": "Natural Gas",
+   "cluster": "energy",
+   "group": "natural gas",
+   "history_from": "2003-01-31",
+   "spread": 0.0021299254526090817,
+   "hours": 5897
+  },
+  {
+   "instrument": "XCU_USD",
+   "name": "Copper",
+   "cluster": "metals",
+   "group": "copper",
+   "history_from": "2003-03-31",
+   "spread": 0.0003406921701530733,
+   "hours": 5900
+  },
+  {
+   "instrument": "US30_USD",
+   "name": "US Wall St 30",
+   "cluster": "stock indices",
+   "group": "US",
+   "history_from": "2003-03-24",
+   "spread": 6.19688750996666e-05,
+   "hours": 5905
+  },
+  {
+   "instrument": "SPX500_USD",
+   "name": "US SPX 500",
+   "cluster": "stock indices",
+   "group": "US",
+   "history_from": "2003-03-24",
+   "spread": 6.645666362140035e-05,
+   "hours": 5906
+  },
+  {
+   "instrument": "NAS100_USD",
+   "name": "US Nas 100",
+   "cluster": "stock indices",
+   "group": "US",
+   "history_from": "2003-03-24",
+   "spread": 8.485852396677578e-05,
+   "hours": 5906
+  },
+  {
+   "instrument": "DE30_EUR",
+   "name": "Germany 30",
+   "cluster": "stock indices",
+   "group": "euro area",
+   "history_from": "2003-03-25",
+   "spread": 0.00013072245135352657,
+   "hours": 5166
+  },
+  {
+   "instrument": "US2000_USD",
+   "name": "US Russ 2000",
+   "cluster": "stock indices",
+   "group": "US",
+   "history_from": "2003-03-24",
+   "spread": 0.00014839723565632796,
+   "hours": 5905
+  },
+  {
+   "instrument": "FR40_EUR",
+   "name": "France 40",
+   "cluster": "stock indices",
+   "group": "euro area",
+   "history_from": "2003-02-03",
+   "spread": 0.00017308738440242145,
+   "hours": 3554
+  },
+  {
+   "instrument": "UK100_GBP",
+   "name": "UK 100",
+   "cluster": "stock indices",
+   "group": "UK",
+   "history_from": "2003-03-24",
+   "spread": 0.0001919284500684008,
+   "hours": 5044
+  },
+  {
+   "instrument": "CH20_CHF",
+   "name": "Switzerland 20",
+   "cluster": "stock indices",
+   "group": "Switzerland",
+   "history_from": "2003-03-24",
+   "spread": 0.00019742401426811894,
+   "hours": 3500
+  },
+  {
+   "instrument": "JP225Y_JPY",
+   "name": "Japan 225 (JPY)",
+   "cluster": "stock indices",
+   "group": "Japan",
+   "history_from": "2003-03-14",
+   "spread": 0.00020402490156490002,
+   "hours": 5906
+  },
+  {
+   "instrument": "EU50_EUR",
+   "name": "Europe 50",
+   "cluster": "stock indices",
+   "group": "euro area",
+   "history_from": "2003-09-22",
+   "spread": 0.0002226923507431565,
+   "hours": 5164
+  },
+  {
+   "instrument": "HK33_HKD",
+   "name": "Hong Kong 33",
+   "cluster": "stock indices",
+   "group": "Hong Kong",
+   "history_from": "2003-02-04",
+   "spread": 0.00023874515559897002,
+   "hours": 4140
+  },
+  {
+   "instrument": "JP225_USD",
+   "name": "Japan 225",
+   "cluster": "stock indices",
+   "group": "Japan",
+   "history_from": "2003-03-14",
+   "spread": 0.0002601478711106547,
+   "hours": 5906
+  },
+  {
+   "instrument": "AU200_AUD",
+   "name": "Australia 200",
+   "cluster": "stock indices",
+   "group": "Australia",
+   "history_from": "2004-03-18",
+   "spread": 0.00036084392372669763,
+   "hours": 5661
+  },
+  {
+   "instrument": "SG30_SGD",
+   "name": "Singapore 30",
+   "cluster": "stock indices",
+   "group": "Singapore",
+   "history_from": "2004-01-21",
+   "spread": 0.0006527658622104942,
+   "hours": 5661
+  }
+ ],
+ "selected": [
+  {
+   "instrument": "USD_JPY",
+   "name": "USD/JPY",
+   "cluster": "FX",
+   "group": "JPY",
+   "history_from": "2002-05-07",
+   "spread": 0.00010234137885936188,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_CAD",
+   "name": "USD/CAD",
+   "cluster": "FX",
+   "group": "CAD",
+   "history_from": "2002-05-08",
+   "spread": 0.00013070566539206862,
+   "hours": 6214
+  },
+  {
+   "instrument": "EUR_USD",
+   "name": "EUR/USD",
+   "cluster": "FX",
+   "group": "EUR",
+   "history_from": "2002-05-07",
+   "spread": 0.00013826358224695346,
+   "hours": 6214
+  },
+  {
+   "instrument": "USD_SGD",
+   "name": "USD/SGD",
+   "cluster": "FX",
+   "group": "SGD",
+   "history_from": "2002-05-08",
+   "spread": 0.00014023497148543654,
+   "hours": 6214
+  },
+  {
+   "instrument": "GBP_USD",
+   "name": "GBP/USD",
+   "cluster": "FX",
+   "group": "GBP",
+   "history_from": "2002-05-07",
+   "spread": 0.00014192661646948094,
+   "hours": 6214
+  },
+  {
+   "instrument": "DE10YB_EUR",
+   "name": "Bund",
+   "cluster": "bonds",
+   "group": "Germany",
+   "history_from": "2003-03-07",
+   "spread": 0.00012072434607646332,
+   "hours": 5164
+  },
+  {
+   "instrument": "USB02Y_USD",
+   "name": "US 2Y T-Note",
+   "cluster": "bonds",
+   "group": "US",
+   "history_from": "2003-04-01",
+   "spread": 0.00013543712331559756,
+   "hours": 5887
+  },
+  {
+   "instrument": "UK10YB_GBP",
+   "name": "UK 10Y Gilt",
+   "cluster": "bonds",
+   "group": "UK",
+   "history_from": "2003-06-27",
+   "spread": 0.0003414134516900095,
+   "hours": 2520
+  },
+  {
+   "instrument": "BCO_USD",
+   "name": "Brent Crude Oil",
+   "cluster": "energy",
+   "group": "crude oil",
+   "history_from": "2003-08-19",
+   "spread": 0.0004770195884378323,
+   "hours": 5700
+  },
+  {
+   "instrument": "XCU_USD",
+   "name": "Copper",
+   "cluster": "metals",
+   "group": "copper",
+   "history_from": "2003-03-31",
+   "spread": 0.0003406921701530733,
+   "hours": 5900
+  },
+  {
+   "instrument": "US30_USD",
+   "name": "US Wall St 30",
+   "cluster": "stock indices",
+   "group": "US",
+   "history_from": "2003-03-24",
+   "spread": 6.19688750996666e-05,
+   "hours": 5905
+  },
+  {
+   "instrument": "DE30_EUR",
+   "name": "Germany 30",
+   "cluster": "stock indices",
+   "group": "euro area",
+   "history_from": "2003-03-25",
+   "spread": 0.00013072245135352657,
+   "hours": 5166
+  },
+  {
+   "instrument": "UK100_GBP",
+   "name": "UK 100",
+   "cluster": "stock indices",
+   "group": "UK",
+   "history_from": "2003-03-24",
+   "spread": 0.0001919284500684008,
+   "hours": 5044
+  },
+  {
+   "instrument": "CH20_CHF",
+   "name": "Switzerland 20",
+   "cluster": "stock indices",
+   "group": "Switzerland",
+   "history_from": "2003-03-24",
+   "spread": 0.00019742401426811894,
+   "hours": 3500
+  },
+  {
+   "instrument": "JP225Y_JPY",
+   "name": "Japan 225 (JPY)",
+   "cluster": "stock indices",
+   "group": "Japan",
+   "history_from": "2003-03-14",
+   "spread": 0.00020402490156490002,
+   "hours": 5906
+  }
+ ]
+}
